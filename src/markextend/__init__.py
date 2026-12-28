@@ -5,6 +5,7 @@ from markextend.links import external_address, from_root
 from markextend.models import PdfRequest, Resolver, TokenRule
 from markextend.names import NAMES
 from markextend.renderer import Renderer
+from markextend.script import script
 from markextend.stylesheet import stylesheet
 from markextend.theme import Theme
 
@@ -20,5 +21,6 @@ __all__ = [
     "external_address",
     "from_root",
     "guide_source",
+    "script",
     "stylesheet",
 ]

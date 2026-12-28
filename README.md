@@ -39,9 +39,9 @@ The answer is [wrong]{.red}: $E = mc^2$.
 <p><img class="mx-img mx-img-50 mx-img-centre" src="/media/42.png" alt="The setup" loading="lazy"></p>
 ```
 
-The package gives you this HTML, a style sheet for its classes and a help page for your
-writers. Where the images and files are, who may see them, how a PDF is shown and the
-script that typesets the formulas stay with your site.
+The package gives you this HTML, a style sheet for its classes, a script for its
+formulas and a help page for your writers. Where the images and files are, who may see
+them and how a PDF is shown stay with your site.
 
 ## The means
 
@@ -124,10 +124,15 @@ dark theme when the page has it.
 
 ### The formulas
 
-KaTeX typesets each `.math` from its text. The script is ten lines, given in the
-[documentation](https://github.com/antnardo/markextend/blob/main/docs/DOC.md#formulas-in-the-page);
+```bash
+markextend js > static/markextend.js
+```
+
+Loaded after [KaTeX](https://katex.org), which your site serves, the script typesets the
+formulas and applies the colours given by their code. Macros and texts loaded later are
+[settings of its tag](https://github.com/antnardo/markextend/blob/main/docs/DOC.md#formulas-in-the-page).
 [`examples/page.py`](https://github.com/antnardo/markextend/blob/main/examples/page.py)
-writes a whole page that uses it.
+writes a whole page.
 
 ### The help page
 
@@ -140,7 +145,7 @@ your site does not offer.
 - The dialect is closed: no way to add a class of your own to it yet.
 - The CSS classes are French words after the prefix (`doc-cadre`, `doc-gris`), whichever
   language the writer uses.
-- A colour given by its code, `{color=…}`, needs a line of JavaScript to show, since a
+- A colour given by its code, `{color=…}`, shows only once the script has run, since a
   policy that refuses styles refuses it in the HTML.
 - The HTML a PDF viewer returns goes into the page as it stands: escaping it is up to
   your site.

@@ -206,24 +206,39 @@ They are `border`, `ground`, `quiet`, `radius`, `red`, `green`, `blue`, `orange`
 
 A formula comes out as `<span class="math">` or, displayed, `<span class="math affichee">`,
 with its LaTeX escaped. Both can sit in a wrapper that has the class `math` too: only the
-innermost is a formula. This script typesets them with
-[KaTeX](https://katex.org), and applies the colours given by their code:
+innermost is a formula.
 
-```javascript
-document.querySelectorAll(".math").forEach((node) => {
-  if (node.querySelector(".math")) return;
-  katex.render(node.textContent, node, {
-    displayMode: node.classList.contains("affichee"), throwOnError: false, trust: false,
-  });
-  // Under a policy that refuses inline styles, those of KaTeX are set through the CSSOM.
-  node.querySelectorAll("[style]").forEach((element) => {
-    element.style.cssText = element.getAttribute("style");
-  });
-});
-document.querySelectorAll("[data-couleur]").forEach((node) => {
-  node.style.color = node.dataset.couleur;
-});
+`script()` returns the script that typesets them with [KaTeX](https://katex.org) and
+applies the colours given by their code; the command writes it:
+
+```bash
+markextend js > static/markextend.js
 ```
+
+```html
+<link rel="stylesheet" href="/static/katex/katex.min.css">
+<script src="/static/katex/katex.min.js"></script>
+<script src="/static/markextend.js"
+        data-macros='{"\\vv": "\\overrightarrow{#1}"}'
+        data-events="htmx:afterSwap"></script>
+```
+
+KaTeX comes from your site, with its extensions -- `mhchem` for chemistry -- between the
+two. Both settings are optional:
+
+| Setting | Meaning |
+| --- | --- |
+| `data-macros` | KaTeX macros, as a JSON object |
+| `data-events` | events, separated by spaces, that announce a new text: the formulas inside their target are typeset |
+
+An event must bubble up to the document, such as
+`zone.dispatchEvent(new CustomEvent("text:shown", { bubbles: true }))` after a preview.
+The tag cannot be a `type="module"`, which does not know its own settings. Without KaTeX,
+the formulas stay as LaTeX and the colours still apply.
+
+The script works under `script-src 'self'; style-src 'self'`: it sets KaTeX's styles
+through the CSSOM. The browser still reports, in its console, the attributes it refused
+before that. A formula that KaTeX refuses shows as KaTeX writes it, in red.
 
 ## Coloured code
 

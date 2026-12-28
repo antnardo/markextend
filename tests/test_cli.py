@@ -1,12 +1,17 @@
 import pytest
 
-from markextend import Theme, guide_source, stylesheet
+from markextend import Theme, guide_source, script, stylesheet
 from markextend.cli import main
 
 
 def test_css_writes_the_sheet(capsys):
     assert main(["css", "--prefix", "doc-", "--scope", ".article"]) == 0
     assert capsys.readouterr().out == stylesheet(Theme("doc-"), scope=".article")
+
+
+def test_js_writes_the_script(capsys):
+    assert main(["js"]) == 0
+    assert capsys.readouterr().out == script()
 
 
 def test_guide_writes_the_markdown(capsys):

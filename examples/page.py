@@ -9,7 +9,7 @@ import sys
 from html import escape
 from pathlib import Path
 
-from markextend import PdfRequest, Renderer, Theme, from_root, guide_source, stylesheet
+from markextend import PdfRequest, Renderer, Theme, from_root, guide_source, script, stylesheet
 
 THEME = Theme("doc-")
 RENDERER = Renderer(THEME, link=from_root)
@@ -18,17 +18,6 @@ IMAGES = {"setup.png": "/media/setup.png"}
 FILES = {"report.pdf": "/media/report.pdf"}
 
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist"
-SCRIPT = """
-document.querySelectorAll(".math").forEach((node) => {
-  if (node.querySelector(".math")) return;  // the wrapper: only the innermost is a formula
-  katex.render(node.textContent, node, {
-    displayMode: node.classList.contains("affichee"), throwOnError: false, trust: false,
-  });
-});
-document.querySelectorAll("[data-couleur]").forEach((node) => {
-  node.style.color = node.dataset.couleur;
-});
-"""
 
 
 def viewer(pdf: PdfRequest) -> str:
@@ -45,7 +34,7 @@ def page(text: str) -> str:
 <link rel="stylesheet" href="{KATEX}/katex.min.css">
 <style>{stylesheet(THEME)}</style></head>
 <body><main class="doc">{body}</main>
-<script src="{KATEX}/katex.min.js"></script><script>{SCRIPT}</script></body></html>
+<script src="{KATEX}/katex.min.js"></script><script>{script()}</script></body></html>
 """
 
 

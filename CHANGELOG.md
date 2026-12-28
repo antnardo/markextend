@@ -13,6 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
   attribute, no attribute of the writer's own.
 - `Theme`: the prefix of the CSS classes, and Bootstrap 5's classes or not.
 - `stylesheet` and `markextend css`: the style sheet for a prefix.
+- `script` and `markextend js`: the script that has KaTeX typeset the formulas and
+  applies the colours given by their code.
 - `Renderer.guide`, `guide_source` and `markextend guide`: a help page for
   writers, in French and in English.
 - `from_root` and `external_address`, ready-made corrections of the addresses
