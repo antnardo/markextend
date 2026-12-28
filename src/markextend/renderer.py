@@ -10,6 +10,7 @@ that follows a sentence, without a blank line, and the paragraph must not read a
 an inline formula and another dollar.
 """
 
+import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -28,6 +29,11 @@ from markextend.tags import show_pdfs, tags_to_links
 from markextend.theme import Theme
 
 __all__ = ["Renderer"]
+
+#: A last line without content or line break, such as the ``>`` that ends a quotation. Several versions
+#: of markdown-it-py and mdit-py-plugins read one character past it when it closes a table. Only such a
+#: text gets its line break: elsewhere it would show in a code block left open.
+_EMPTY_LAST_LINE = re.compile(r"[\n\r][ \t>]*>[ \t]*\Z")
 
 
 def _site_rules(state: StateCore) -> None:
@@ -144,7 +150,10 @@ class Renderer:
             Without one -- in a feed, say -- it is a link like the others.
         :param rules: markdown-it core rules of the site, run after the tags.
         """
-        return str(self._parser.render(text or "", self._env(images, tags, pdf_viewer, rules)))
+        source = text or ""
+        if _EMPTY_LAST_LINE.search(source):
+            source += "\n"
+        return str(self._parser.render(source, self._env(images, tags, pdf_viewer, rules)))
 
     def render_inline(
         self,

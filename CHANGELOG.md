@@ -15,6 +15,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
   indent an item under a numbered one.
 - `IMAGE_NAMES`, the settings of an image, next to `NAMES`.
 
+### Fixed
+
+- A quotation that ended on a table and an empty `>` line raised `IndexError` with
+  several versions of markdown-it-py and mdit-py-plugins.
+
 ## [0.1.0] — 2026-12-28
 
 ### Added

@@ -2,6 +2,7 @@ import sys
 
 import pytest
 
+from corpus import TEXTS
 from markextend import Renderer, from_root
 
 
@@ -57,3 +58,23 @@ class TestHighlight:
         monkeypatch.setitem(sys.modules, "pygments", None)
         with pytest.raises(ImportError, match=r"markextend\[code\]"):
             Renderer(highlight=True)
+
+
+class TestCutTexts:
+    """A preview renders a text at every keystroke, so cut anywhere."""
+
+    def test_a_quotation_that_ends_on_a_table_and_an_empty_line(self, plain):
+        text = "> | a |\n> |---|\n>"
+        assert plain.render(text) == plain.render(text + "\n")
+        assert "<table>" in plain.render(text)
+
+    @pytest.mark.parametrize("before", ["", "> ", ">", "- ", "> > ", "> - "])
+    def test_no_cut_raises(self, plain, before):
+        for text in [*TEXTS.values(), "| a |\n|---|\n", "- a\n  | b |\n  |---|\n  "]:
+            quoted = "\n".join(before + line for line in text.split("\n"))
+            for end in range(len(quoted) + 1):
+                plain.render(quoted[:end])
+                plain.render_inline(quoted[:end])
+
+    def test_a_code_block_left_open_gains_no_line(self, plain):
+        assert plain.render("```\nx") == "<pre><code>x</code></pre>\n"
