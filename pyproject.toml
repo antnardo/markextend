@@ -73,6 +73,7 @@ include = [
     "/tests",
     "/docs",
     "/examples",
+    "/scripts",
     "/README.md",
     "/LICENSE",
     "/CHANGELOG.md",

@@ -41,6 +41,14 @@ def _site_rules(state: StateCore) -> None:
         rule(state)
 
 
+def _links_in_new_tabs(state: StateCore) -> None:
+    """For the cheat sheet, folded beside a text being written: following its link must not lose the text."""
+    for token in state.tokens:
+        for child in token.children or ():
+            if child.type == "link_open":
+                child.attrs |= {"target": "_blank", "rel": "noopener"}
+
+
 def _dress_spans(state: StateCore) -> None:
     theme = job_of(state.env).theme
     for token in state.tokens:
@@ -176,6 +184,7 @@ class Renderer:
         tags: Sequence[str] = ("pj", "pdf"),
         headings: bool = True,
         extra: Sequence[str] = (),
+        more: str | bool = True,
         level: int = 1,
     ) -> str:
         """The help for writers, as this renderer shows it, without what the site does not offer.
@@ -195,8 +204,10 @@ class Renderer:
                 cheatsheet=cheatsheet,
                 headings=headings,
                 extra=extra,
+                more=more,
                 level=level,
-            )
+            ),
+            rules=[_links_in_new_tabs] if cheatsheet else (),
         )
 
     def _env(

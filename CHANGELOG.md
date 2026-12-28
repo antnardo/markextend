@@ -9,7 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 
 - A cheat sheet for writers who know Markdown, six lines of examples, in French and in
   English: `cheatsheet=True` in `Renderer.guide` and `guide_source`,
-  `markextend guide --cheatsheet`.
+  `markextend guide --cheatsheet`. It ends on a link to the whole help, which `more`
+  replaces by a page of the site or removes.
+- The whole help as a page of the repository, `docs/WRITING_EN.md` and
+  `docs/WRITING_FR.md`.
 
 ## [0.2.0] — 2026-12-28
 

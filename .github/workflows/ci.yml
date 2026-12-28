@@ -22,8 +22,8 @@ jobs:
       - run: uv sync --group dev
       - name: Lint
         run: |
-          uv run ruff check src tests examples
-          uv run ruff format --check src tests examples
+          uv run ruff check src tests examples scripts
+          uv run ruff format --check src tests examples scripts
       - name: Test
         run: uv run pytest -q
 

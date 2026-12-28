@@ -267,6 +267,7 @@ coloured code follow the settings of the renderer, the rest these parameters.
 | `tags` | `("pj", "pdf")` | the tags it takes; the help knows these two |
 | `headings` | `True` | tell how to write a heading |
 | `extra` | `()` | lines of your own, in Markdown |
+| `more` | `True` | the link that ends the cheat sheet: to the whole help, to an address of yours, or none with `False` |
 | `level` | `1` | the level of the title of the page, from 1 to 5; its sections are one below |
 
 The lines of `extra` are Markdown like any text, one item each. They end the list of the
@@ -274,11 +275,18 @@ short help or of the cheat sheet, and make the last section of the page, "On thi
 what only your site knows: `$\ce{H2O}$` if it loads `mhchem`, its own tags, where its
 images are chosen.
 
+The whole help is a page of this repository,
+[in English](https://github.com/antnardo/markextend/blob/main/docs/WRITING_EN.md) or
+[in French](https://github.com/antnardo/markextend/blob/main/docs/WRITING_FR.md), at the
+version your site has installed. It describes the whole syntax, and the link says that
+your site may offer only a part of it. In `renderer.guide`, it opens in a new tab: a text
+is being written beside it.
+
 `level` fits the page into yours: `level=3` under an `h2`. The short help and the
 cheat sheet have no title.
 
 `guide_source(language, offered, …)` returns the Markdown instead, with the same `short`,
-`cheatsheet`, `headings`, `extra` and `level`; `offered` is what to keep among `"math"`, `"code"`,
+`cheatsheet`, `headings`, `more`, `extra` and `level`; `offered` is what to keep among `"math"`, `"code"`,
 `"images"`, `"pj"` and `"pdf"`, everything by default. The command writes it, to start a
 help of your own from it:
 

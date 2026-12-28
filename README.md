@@ -152,8 +152,10 @@ renderer.guide(
 ```
 
 For writers who know Markdown and look for the syntax, `cheatsheet=True` gives six lines
-of examples instead, with the same options. None of the three mentions what your site
-does not offer.
+of examples instead, with the same options, and a link to the
+[whole help](https://github.com/antnardo/markextend/blob/main/docs/WRITING_EN.md);
+`more="/help/"` links to a page of yours, `more=False` to none. None of the three
+mentions what your site does not offer.
 
 ## Limits
 
@@ -169,10 +171,11 @@ does not offer.
 
 ```bash
 uv sync --group dev
-uv run ruff format src tests examples
-uv run ruff check src tests examples
+uv run ruff format src tests examples scripts
+uv run ruff check src tests examples scripts
 uv run mypy
 uv run pytest -q
+uv run python scripts/writing_pages.py  # after a change to the long help
 ```
 
 ## License

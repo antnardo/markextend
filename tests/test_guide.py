@@ -1,11 +1,13 @@
 import re
+from pathlib import Path
 
 import pytest
 
-from markextend import Renderer, guide_source
+from markextend import Renderer, __version__, guide_source
 from markextend.guide import OPTIONAL
 from markextend.names import IMAGE_NAMES, NAMES
 
+ROOT = Path(__file__).parent.parent
 LANGUAGES = pytest.mark.parametrize("language", ["fr", "en"])
 LENGTHS = pytest.mark.parametrize(
     "length", [{}, {"short": True}, {"cheatsheet": True}], ids=["long", "short", "cheatsheet"]
@@ -55,7 +57,7 @@ class TestEveryLength:
         assert "$" not in Renderer(math=False).guide(language, **length)
 
     def test_the_lines_of_the_site_end_the_last_list(self, language, length):
-        html = Renderer().guide(language, **length, extra=["**Own**: `one`", "two\nlines"])
+        html = Renderer().guide(language, **length, extra=["**Own**: `one`", "two\nlines"], more=False)
         assert html.endswith("<li><strong>Own</strong>: <code>one</code></li>\n<li>two\nlines</li>\n</ul>\n")
 
 
@@ -94,7 +96,7 @@ class TestCheatsheet:
     @pytest.mark.parametrize("chosen", range(2 ** len(OPTIONS)))
     def test_whatever_is_left_out_each_line_reads_well(self, language, chosen):
         offered = {name for bit, name in enumerate(self.OPTIONS) if chosen >> bit & 1}
-        source = guide_source(language, offered, cheatsheet=True, headings="headings" in offered)
+        source = guide_source(language, offered, cheatsheet=True, headings="headings" in offered, more=False)
         assert {name for name in OPTIONAL if SIGNS[name] in source} == offered - {"headings"}
         lines = source.splitlines()
         assert len(lines) == 4 + ("images" in offered) + ("math" in offered)
@@ -106,9 +108,25 @@ class TestCheatsheet:
 
     def test_it_is_a_tight_list_without_a_block_of_code(self, language):
         html = Renderer(highlight=True).guide(language, cheatsheet=True)
-        assert html.count("<li>") == 6 and not re.search("<(p|pre|h[1-6])[ >]", html)
+        assert html.count("<li>") == 7 and not re.search("<(p|pre|h[1-6])[ >]", html)
         source = guide_source(language, cheatsheet=True)
         assert len(source) < 0.6 * len(guide_source(language, short=True))
+
+    def test_it_ends_on_the_page_of_its_version_and_language(self, language):
+        html = Renderer().guide(language, cheatsheet=True, extra=["own"])
+        last = html.split("<li>")[-1]
+        page = f"docs/WRITING_{language.upper()}.md"
+        assert f'href="https://github.com/antnardo/markextend/blob/v{__version__}/{page}"' in last
+        assert 'target="_blank" rel="noopener"' in last  # a text is being written beside it
+        assert (ROOT / page).exists() and re.search("partie|part", last)
+
+    def test_a_site_gives_its_own_page_or_none(self, language):
+        last = Renderer().guide(language, cheatsheet=True, more="/help/?a=1&b=(2)").split("<li>")[-1]
+        assert 'href="/help/?a=1&amp;b=(2)"' in last and not re.search("partie|part", last)
+        assert "<a " not in Renderer().guide(language, cheatsheet=True, more=False)
+
+    def test_the_other_lengths_do_not_change(self, language):
+        assert all("github.com" not in guide_source(language, short=short) for short in (False, True))
 
     def test_it_shows_the_same_number_of_examples_in_both_languages(self, language):
         examples = [guide_source(each, cheatsheet=True).count("`") for each in (language, "en")]
@@ -151,3 +169,9 @@ def test_a_string_is_not_a_list_of_lines():
 def test_two_lengths_at_once_are_refused():
     with pytest.raises(ValueError, match="either short"):
         guide_source(short=True, cheatsheet=True)
+
+
+@pytest.mark.parametrize("address", ["/a b", "/a>", "/a\nb"])
+def test_an_address_that_would_break_the_link_is_refused(address):
+    with pytest.raises(ValueError, match="address"):
+        guide_source(cheatsheet=True, more=address)
