@@ -2,7 +2,6 @@
   "default": true,
   "MD013": false,
   "MD024": { "siblings_only": true },
-  "MD028": false,
-  "MD033": { "allowed_elements": ["br", "table", "tr", "td"] },
+  "MD033": { "allowed_elements": ["br", "img"] },
   "MD060": { "style": "compact" }
 }

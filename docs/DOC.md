@@ -278,8 +278,8 @@ images are chosen.
 The whole help is a page of this repository,
 [in English](https://github.com/antnardo/markextend/blob/main/docs/WRITING_EN.md) or
 [in French](https://github.com/antnardo/markextend/blob/main/docs/WRITING_FR.md), at the
-version your site has installed. It describes the whole syntax, and the link says that
-your site may offer only a part of it. In `renderer.guide`, it opens in a new tab: a text
+version your site has installed. It explains the whole syntax, with a picture of what
+each example gives, and the link says that your site may offer only a part of it. In `renderer.guide`, it opens in a new tab: a text
 is being written beside it.
 
 `level` fits the page into yours: `level=3` under an `h2`. The short help and the

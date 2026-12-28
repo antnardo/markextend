@@ -175,7 +175,6 @@ uv run ruff format src tests examples scripts
 uv run ruff check src tests examples scripts
 uv run mypy
 uv run pytest -q
-uv run python scripts/writing_pages.py  # after a change to the long help
 ```
 
 ## License
