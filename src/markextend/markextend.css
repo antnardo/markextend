@@ -59,7 +59,7 @@
 
 /* Formulas: $$…$$ on its own line, and $$…$$ (1), whose number stands at the right edge. */
 .mx .math.affichee { display: block; overflow-x: auto; overflow-y: hidden; }
-.mx .mx-equation { position: relative; }
+.mx .mx-equation { position: relative; display: flow-root; }  /* beside an image, not under it */
 .mx .mx-etiquette { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 
 /* Images: ![caption](name.png#50,centre "a title shown under it") */

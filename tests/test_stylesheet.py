@@ -49,3 +49,9 @@ def test_the_default_sheet_is_the_file_as_it_is():
 def test_a_scope_that_is_not_a_selector_is_refused(scope):
     with pytest.raises(ValueError, match="scope"):
         stylesheet(scope=scope)
+
+
+def test_a_numbered_formula_keeps_its_number_on_its_side_of_an_image():
+    """Its number is placed at the right edge of a box that a floating image must narrow."""
+    rule = re.search(r"\.mx-equation \{([^}]*)\}", stylesheet())
+    assert "display: flow-root" in rule[1]
