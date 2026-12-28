@@ -20,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 - A quotation that ended on a table and an empty `>` line raised `IndexError` with
   several versions of markdown-it-py and mdit-py-plugins.
 - `[[pj:name#page=3]]`, and `[[pdf:…]]` where it is a link, lost the page.
+- A box or a frame ran under a floating image taller than its text.
+- With Bootstrap, small and floating images did not take the whole width on a phone.
 
 ## [0.1.0] — 2026-12-28
 

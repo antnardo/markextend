@@ -17,6 +17,20 @@ def test_every_class_of_the_package_is_styled():
     assert [c for c in classes if not re.search(rf"\.{c}(?![\w-])", css)] == []
 
 
+@pytest.mark.parametrize("theme", [Theme(), Theme(bootstrap=True)], ids=["own", "bootstrap"])
+def test_a_box_stands_beside_a_floating_image(theme):
+    rule = re.search(r"^(.*)\{ display: flow-root; \}$", stylesheet(theme), re.M)
+    boxes = [theme.text([name]).split()[0] for name in ("box", "info", "tip", "warning", "danger")]
+    assert rule and all(re.search(rf"\.{css}(?![\w-])", rule[1]) for css in boxes)
+
+
+@pytest.mark.parametrize("theme", [Theme(), Theme(bootstrap=True)], ids=["own", "bootstrap"])
+def test_on_a_phone_small_and_floating_images_take_the_width(theme):
+    phone = stylesheet(theme).split("@media (max-width: 700px)")[1].split("\n}")[0]
+    for setting in ("25", "50", "left", "right"):
+        assert re.search(rf"\.{theme.image([setting]).split()[0]}(?![\w-])", phone)
+
+
 def test_the_prefix_and_the_scope_replace_the_default_ones():
     css = stylesheet(Theme("doc-"), scope=".article")
     assert ".article .doc-cadre {" in css and "var(--doc-border)" in css

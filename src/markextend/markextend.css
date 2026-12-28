@@ -30,7 +30,9 @@
 .mx .mx-souligne { text-decoration: underline; }
 .mx .mx-surligne { background: var(--mx-highlight); color: #000; }
 
-/* ::: cadre, and the boxes: info, astuce, attention, danger */
+/* ::: cadre, and the boxes: info, astuce, attention, danger. flow-root: their frame stands beside
+   an image the text goes around, and holds the one it contains. */
+.mx .mx-cadre, .mx .mx-encadre, .mx .alert { display: flow-root; }
 .mx .mx-cadre { border: 1px solid var(--mx-border); border-radius: var(--mx-radius); padding: .5rem .75rem; margin-bottom: 1rem; }
 .mx .mx-encadre { border-left: 5px solid var(--mx-box); border-radius: var(--mx-radius); background: color-mix(in srgb, var(--mx-box) 10%, transparent); padding: .6rem 1rem; margin: 1rem 0; }
 .mx .mx-info { --mx-box: var(--mx-blue); }
@@ -76,6 +78,9 @@
 @media (max-width: 700px) {
   .mx .mx-img-25, .mx .mx-img-50 { width: 100%; }
   .mx .mx-img-gauche, .mx .mx-img-droite { float: none; margin: 0 0 .5rem; }
+  /* the same with Bootstrap's classes, which are !important themselves */
+  .mx img:is(.w-25, .w-50), .mx .mx-figure:is(.w-25, .w-50) { width: 100% !important; }
+  .mx img:is(.float-start, .float-end), .mx .mx-figure:is(.float-start, .float-end) { float: none !important; margin: 0 0 .5rem !important; }
 }
 
 /* Quotations and code */
