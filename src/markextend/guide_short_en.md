@@ -17,7 +17,7 @@
   | Mass | 12 |
   ```
 - **A few words**: `[these words]{.red}`, or several names, `[these words]{.small .gray}`. The names: `gray`, `red`, `green`, `blue`, `small`, `large`, `underline`, `mark`.
-- **A whole passage**: `::: center` on a line, the text, then `:::` alone on a line. Besides the names above: `left`, `center`, `right`, `justify`, `box`, `columns`, `newpage` (in print), `samewidth` (for tables).
+- **A whole passage**: `::: center` on a line, the text, then `:::` alone on a line. Besides the names above: `left`, `center` (a table too), `right`, `justify`, `box`, `columns`, `newpage` (in print), `samewidth` (for tables).
   ```text
   ::: {.center .box}
   The result to remember.

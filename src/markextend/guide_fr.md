@@ -67,7 +67,7 @@ Le résultat à retenir.
 Le résultat à retenir.
 :::
 
-- `gauche`, `centre`, `droite`, `justifie` : l'alignement ;
+- `gauche`, `centre`, `droite`, `justifie` : l'alignement ; `centre` centre aussi un tableau ;
 - `cadre` : un cadre autour du bloc ;
 - `colonnes` : le texte sur deux colonnes ;
 - `nouvellepage` : une nouvelle page à l'impression ;

@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
   of a site, and `level` sets the level of the title of the page.
 - The page also shows common formulas, how to link to a page of the site, and how to
   indent an item under a numbered one.
+- `IMAGE_NAMES`, the settings of an image, next to `NAMES`.
 
 ## [0.1.0] — 2026-12-28
 

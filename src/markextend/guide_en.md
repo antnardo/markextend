@@ -67,7 +67,7 @@ The result to remember.
 The result to remember.
 :::
 
-- `left`, `center`, `right`, `justify`: the alignment;
+- `left`, `center`, `right`, `justify`: the alignment; `center` centres a table too;
 - `box`: a frame around the block;
 - `columns`: the text in two columns;
 - `newpage`: a new page in print;

@@ -48,7 +48,8 @@ on words. Case does not matter.
 | `danger` | `danger` | no |
 
 An unknown name is ignored, and so is the name of a block given to words: the text shows
-without it. `markextend.NAMES` maps every word to its English name.
+without it. `markextend.NAMES` maps every word to its English name, and
+`markextend.IMAGE_NAMES` does so for the settings of an image.
 
 `{color=red}` or `{color="#c62828"}` gives a colour once, on words or on a block: a CSS
 colour name, or a code of three or six hexadecimal digits. On words, a code goes in

@@ -17,7 +17,7 @@
   | Masse | 12 |
   ```
 - **Quelques mots** : `[ces mots]{.rouge}`, ou plusieurs noms, `[ces mots]{.petit .gris}`. Les noms : `gris`, `rouge`, `vert`, `bleu`, `petit`, `grand`, `souligne`, `surligne`.
-- **Un passage entier** : `::: centre` sur une ligne, le texte, puis `:::` seul sur une ligne. En plus des noms ci-dessus : `gauche`, `centre`, `droite`, `justifie`, `cadre`, `colonnes`, `nouvellepage` (à l'impression), `memelargeur` (pour des tableaux).
+- **Un passage entier** : `::: centre` sur une ligne, le texte, puis `:::` seul sur une ligne. En plus des noms ci-dessus : `gauche`, `centre` (un tableau aussi), `droite`, `justifie`, `cadre`, `colonnes`, `nouvellepage` (à l'impression), `memelargeur` (pour des tableaux).
   ```text
   ::: {.centre .cadre}
   Le résultat à retenir.
