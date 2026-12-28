@@ -3,13 +3,17 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.2] — 2026-12-28
 
 ### Changed
 
 - The help on the repository, `docs/WRITING_EN.md` and `docs/WRITING_FR.md`, is now a full
   guide: each piece of syntax explained, with an example and a picture of what it gives,
   and a table of what may go wrong.
+
+### Fixed
+
+- The number of a formula showed beyond an image placed beside it, on the far side.
 
 ## [0.3.1] — 2026-12-28
 
