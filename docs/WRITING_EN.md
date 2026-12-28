@@ -125,7 +125,7 @@ $$E = \frac{1}{2} m v^2$$ (1)
 
 The energy $E$ satisfies
 
-$$E = \frac{1}{2} m v^2 \tag{1}$$
+$$E = \frac{1}{2} m v^2 \qquad (1)$$
 
 | You write | You get |
 | --- | --- |

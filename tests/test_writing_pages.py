@@ -33,4 +33,4 @@ class TestPages:
 
     def test_outside_the_examples_nothing_is_left_that_github_cannot_read(self, script, language):
         prose = CODE.sub("", script.writing_page(language))
-        assert not re.search(r":::|\{\.|\[\[|\0|\$\$ \(", prose)
+        assert not re.search(r":::|\{\.|\[\[|\0|\$\$ \(|\\tag", prose)

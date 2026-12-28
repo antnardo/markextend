@@ -61,7 +61,8 @@ def writing_page(language: str) -> str:
     text = _CENTRED_FRAME.sub(r'<table align="center"><tr><td>\1</td></tr></table>', text)
     text = _BOX.sub(_alert, text)
     text = _WORDS.sub(_described, text)
-    text = _NUMBERED.sub(r"$$\1 \\tag{\2}$$", text)
+    # not \tag, which GitHub typesets as a table squeezed into one column
+    text = _NUMBERED.sub(r"$$\1 \\qquad (\2)$$", text)
     text = re.sub(r"\0(\d+)\0", lambda place: kept[int(place[1])], text)
     title, rest = text.split("\n", 1)
     return f"{title}\n\n{_NOTICE[language]}{rest.rstrip()}\n"

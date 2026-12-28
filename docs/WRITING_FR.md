@@ -126,7 +126,7 @@ $$E = \frac{1}{2} m v^2$$ (1)
 
 L'énergie $E$ vérifie
 
-$$E = \frac{1}{2} m v^2 \tag{1}$$
+$$E = \frac{1}{2} m v^2 \qquad (1)$$
 
 | On écrit | On obtient |
 | --- | --- |
