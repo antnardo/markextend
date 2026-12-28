@@ -32,6 +32,8 @@ def _link(found: re.Match[str], job: Job) -> list[Token]:
     address = resolve(job.tags[found[1]], name)
     if address is None:
         return [Token("em_open", "em", 1, markup="*"), _text(words), Token("em_close", "em", -1, markup="*")]
+    if found[3] and "#" not in address:
+        address += f"#page={int(found[3])}"  # an address that has its own anchor keeps it
     attributes: dict[str, str | int | float] = {"href": address, "class": job.link_class}
     return [Token("link_open", "a", 1, attrs=attributes), _text(words), Token("link_close", "a", -1)]
 

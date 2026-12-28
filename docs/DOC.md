@@ -85,8 +85,9 @@ A title shows under the image. An unknown setting is ignored.
 ### Tags
 
 `[[pj:name]]` and `[[pj:name|words]]` link to a file. `[[pdf:name#page=3|Title]]`, alone
-in its paragraph, shows a PDF where the site has a viewer, and is a link elsewhere. The
-words before the colon are the site's choice. In a table, the bar is written `\|`.
+in its paragraph, shows a PDF where the site has a viewer, and is a link elsewhere. With
+either, `#page=3` stays in the address of the link, unless your site gave one that has
+an anchor. The words before the colon are the site's choice. In a table, the bar is written `\|`.
 
 ## Renderer
 

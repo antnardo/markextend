@@ -17,7 +17,10 @@ def viewer(request):
         ("[[pj:none|words]]", "<em>words</em>"),
         ("`[[pj:a.zip]]`", "<code>[[pj:a.zip]]</code>"),
         ("[[other:a.zip]] [[pj:]]", "[[other:a.zip]] [[pj:]]"),
-        ("[[pdf:c.pdf#page=3|p. 3]]", '<a href="/f/c.pdf" class="piece-jointe">p. 3</a>'),
+        ("[[pdf:c.pdf#page=3|p. 3]]", '<a href="/f/c.pdf#page=3" class="piece-jointe">p. 3</a>'),
+        ("[[pj:c.pdf#page=03]]", '<a href="/f/c.pdf#page=3" class="piece-jointe">c.pdf</a>'),
+        ("[[pj:none#page=3]]", "<em>none</em>"),
+        ('[[pj:c.pdf#page=3"x]]', "<em>c.pdf#page=3&quot;x</em>"),
     ],
 )
 def test_a_tag_in_a_line(plain, text, expected):
@@ -33,6 +36,11 @@ def test_a_function_can_resolve_the_names(plain):
         "[[doc:7]] [[doc:x]]", tags={"doc": lambda name: f"/d/{name}" if name.isdigit() else None}
     )
     assert html == '<p><a href="/d/7" class="piece-jointe">7</a> <em>x</em></p>\n'
+
+
+def test_an_address_keeps_its_own_anchor(plain):
+    html = plain.render("[[doc:7#page=3]]", tags={"doc": {"7": "/d/7#part"}})
+    assert 'href="/d/7#part"' in html
 
 
 class TestViewer:
