@@ -151,7 +151,9 @@ renderer.guide(
 )
 ```
 
-Neither mentions what your site does not offer.
+For writers who know Markdown and look for the syntax, `cheatsheet=True` gives six lines
+of examples instead, with the same options. None of the three mentions what your site
+does not offer.
 
 ## Limits
 

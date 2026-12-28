@@ -7,7 +7,9 @@ from markextend.guide import OPTIONAL
 from markextend.names import IMAGE_NAMES, NAMES
 
 LANGUAGES = pytest.mark.parametrize("language", ["fr", "en"])
-LENGTHS = pytest.mark.parametrize("short", [False, True], ids=["long", "short"])
+LENGTHS = pytest.mark.parametrize(
+    "length", [{}, {"short": True}, {"cheatsheet": True}], ids=["long", "short", "cheatsheet"]
+)
 #: What a guide mentions only where the site offers it.
 SIGNS = {"math": "$$", "code": "```python", "images": "![", "pj": "[[pj:", "pdf": "[[pdf:"}
 
@@ -18,55 +20,56 @@ def words_in_code(source):
 
 @LANGUAGES
 @LENGTHS
-class TestBothLengths:
-    def test_every_class_it_names_exists(self, language, short):
-        source = guide_source(language, short=short)
+class TestEveryLength:
+    def test_every_class_it_names_exists(self, language, length):
+        source = guide_source(language, **length)
         named = re.findall(r"(?:\{| )\.([a-zé]+)(?=[ }])", source)
         named += re.findall(r"^ *:::+ ([a-zé]+)|`::: ([a-zé]+)`", source, re.M)
         named = {word for found in named for word in ([found] if isinstance(found, str) else found) if word}
         assert named and named <= set(NAMES)
 
-    def test_it_shows_every_class_and_every_setting_of_an_image(self, language, short):
-        words = words_in_code(guide_source(language, short=short))
+    def test_it_shows_every_class_and_every_setting_of_an_image(self, language, length):
+        source = guide_source(language, **length)
+        words = set(re.findall(r"[a-zé]+", source)) if "cheatsheet" in length else words_in_code(source)
         assert {NAMES[word] for word in words if word in NAMES} == set(NAMES.values())
         settings = {name for name in IMAGE_NAMES.values() if name.isalpha()}
         assert {IMAGE_NAMES[word] for word in words if word in IMAGE_NAMES} == settings
 
     @pytest.mark.parametrize("part", sorted(OPTIONAL))
-    def test_a_part_shows_only_where_it_is_offered(self, language, short, part):
-        assert SIGNS[part] in guide_source(language, {part}, short=short)
-        without = guide_source(language, OPTIONAL - {part}, short=short)
+    def test_a_part_shows_only_where_it_is_offered(self, language, length, part):
+        assert SIGNS[part] in guide_source(language, {part}, **length)
+        without = guide_source(language, OPTIONAL - {part}, **length)
         assert SIGNS[part] not in without
         assert all(SIGNS[other] in without for other in OPTIONAL - {part})
 
-    def test_nothing_optional_leaves_no_trace(self, language, short):
-        source = guide_source(language, (), short=short, headings=False)
+    def test_nothing_optional_leaves_no_trace(self, language, length):
+        source = guide_source(language, (), **length, headings=False)
         assert not any(sign in source for sign in ("$", "[[", "![", "<!--", "`##", "\n\n\n"))
 
-    def test_the_headings_can_be_left_out(self, language, short):
-        assert "`## T" in guide_source(language, short=short)
-        assert "`## T" not in guide_source(language, short=short, headings=False)
+    def test_the_headings_can_be_left_out(self, language, length):
+        assert "`## T" in guide_source(language, **length)
+        assert "`## T" not in guide_source(language, **length, headings=False)
 
-    def test_a_renderer_without_formulas_does_not_mention_them(self, language, short):
-        assert "$" in Renderer().guide(language, short=short)
-        assert "$" not in Renderer(math=False).guide(language, short=short)
+    def test_a_renderer_without_formulas_does_not_mention_them(self, language, length):
+        assert "$" in Renderer().guide(language, **length)
+        assert "$" not in Renderer(math=False).guide(language, **length)
 
-    def test_the_lines_of_the_site_end_the_last_list(self, language, short):
-        html = Renderer().guide(language, short=short, extra=["**Own**: `one`", "two\nlines"])
+    def test_the_lines_of_the_site_end_the_last_list(self, language, length):
+        html = Renderer().guide(language, **length, extra=["**Own**: `one`", "two\nlines"])
         assert html.endswith("<li><strong>Own</strong>: <code>one</code></li>\n<li>two\nlines</li>\n</ul>\n")
 
 
 @LENGTHS
-def test_both_languages_have_the_same_parts(short):
+def test_both_languages_have_the_same_parts(length):
     def outline(language):
-        source = guide_source(language, short=short)
+        source = guide_source(language, **length)
         source = re.sub(r"^ *(`{3,}).*?^ *\1$", "CODE", source, flags=re.M | re.S)
         return re.findall(r"^(#+ |- \*\*|\| |CODE|:::+)", source, re.M)
 
     def conditions(language):
-        return [part for part in sorted(OPTIONAL) if SIGNS[part] in guide_source(language, short=short)]
+        return [part for part in sorted(OPTIONAL) if SIGNS[part] in guide_source(language, **length)]
 
-    assert outline("fr") == outline("en") and len(outline("fr")) > 10
+    assert outline("fr") == outline("en") and len(outline("fr")) >= 5
     assert conditions("fr") == conditions("en")
 
 
@@ -82,6 +85,34 @@ class TestShort:
         )
         assert len(re.findall(r"^<ul>", html, re.M)) == 1
         assert len(guide_source(language, short=True).split()) < 0.6 * len(guide_source(language).split())
+
+
+@LANGUAGES
+class TestCheatsheet:
+    OPTIONS = sorted({*OPTIONAL, "headings"})
+
+    @pytest.mark.parametrize("chosen", range(2 ** len(OPTIONS)))
+    def test_whatever_is_left_out_each_line_reads_well(self, language, chosen):
+        offered = {name for bit, name in enumerate(self.OPTIONS) if chosen >> bit & 1}
+        source = guide_source(language, offered, cheatsheet=True, headings="headings" in offered)
+        assert {name for name in OPTIONAL if SIGNS[name] in source} == offered - {"headings"}
+        lines = source.splitlines()
+        assert len(lines) == 4 + ("images" in offered) + ("math" in offered)
+        for line in lines:
+            assert line.startswith("- ")
+            words = re.sub(r"(`+) ?.+? ?\1(?!`)", "X", line[2:])  # what is left is prose
+            assert "`" not in words and "<!--" not in words and "  " not in words
+            assert not re.search(r"^\W*[,;:]|[,;:]\s*$|[,;:]\s*[,;:]|\s,|\(\s*\)|XX", words.replace("**", ""))
+
+    def test_it_is_a_tight_list_without_a_block_of_code(self, language):
+        html = Renderer(highlight=True).guide(language, cheatsheet=True)
+        assert html.count("<li>") == 6 and not re.search("<(p|pre|h[1-6])[ >]", html)
+        source = guide_source(language, cheatsheet=True)
+        assert len(source) < 0.6 * len(guide_source(language, short=True))
+
+    def test_it_shows_the_same_number_of_examples_in_both_languages(self, language):
+        examples = [guide_source(each, cheatsheet=True).count("`") for each in (language, "en")]
+        assert examples[0] == examples[1]
 
 
 @LANGUAGES
@@ -115,3 +146,8 @@ def test_a_level_without_room_for_the_sections_is_refused(level):
 def test_a_string_is_not_a_list_of_lines():
     with pytest.raises(TypeError, match="list of lines"):
         guide_source(extra="one line")
+
+
+def test_two_lengths_at_once_are_refused():
+    with pytest.raises(ValueError, match="either short"):
+        guide_source(short=True, cheatsheet=True)

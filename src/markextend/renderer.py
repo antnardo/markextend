@@ -171,6 +171,7 @@ class Renderer:
         language: str = "fr",
         *,
         short: bool = False,
+        cheatsheet: bool = False,
         images: bool = True,
         tags: Sequence[str] = ("pj", "pdf"),
         headings: bool = True,
@@ -187,7 +188,15 @@ class Renderer:
         offered = {*tags, *(["images"] if images else [])}
         offered |= {name for name, on in (("math", self._math), ("code", self._highlight)) if on}
         return self.render(
-            guide_source(language, offered, short=short, headings=headings, extra=extra, level=level)
+            guide_source(
+                language,
+                offered,
+                short=short,
+                cheatsheet=cheatsheet,
+                headings=headings,
+                extra=extra,
+                level=level,
+            )
         )
 
     def _env(

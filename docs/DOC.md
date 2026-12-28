@@ -262,6 +262,7 @@ coloured code follow the settings of the renderer, the rest these parameters.
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `short` | `False` | a list to keep at hand, without headings, instead of the page |
+| `cheatsheet` | `False` | a few lines of examples, for who knows Markdown, instead of the page |
 | `images` | `True` | the field takes images |
 | `tags` | `("pj", "pdf")` | the tags it takes; the help knows these two |
 | `headings` | `True` | tell how to write a heading |
@@ -269,20 +270,22 @@ coloured code follow the settings of the renderer, the rest these parameters.
 | `level` | `1` | the level of the title of the page, from 1 to 5; its sections are one below |
 
 The lines of `extra` are Markdown like any text, one item each. They end the list of the
-short help, and make the last section of the page, "On this site". That is the place for
+short help or of the cheat sheet, and make the last section of the page, "On this site". That is the place for
 what only your site knows: `$\ce{H2O}$` if it loads `mhchem`, its own tags, where its
 images are chosen.
 
-`level` fits the page into yours: `level=3` under an `h2`. The short help has no title.
+`level` fits the page into yours: `level=3` under an `h2`. The short help and the
+cheat sheet have no title.
 
 `guide_source(language, offered, …)` returns the Markdown instead, with the same `short`,
-`headings`, `extra` and `level`; `offered` is what to keep among `"math"`, `"code"`,
+`cheatsheet`, `headings`, `extra` and `level`; `offered` is what to keep among `"math"`, `"code"`,
 `"images"`, `"pj"` and `"pdf"`, everything by default. The command writes it, to start a
 help of your own from it:
 
 ```bash
 markextend guide en
 markextend guide en --short
+markextend guide en --cheatsheet
 ```
 
 ## Addresses of links

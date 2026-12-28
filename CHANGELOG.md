@@ -3,6 +3,14 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] — unreleased
+
+### Added
+
+- A cheat sheet for writers who know Markdown, six lines of examples, in French and in
+  English: `cheatsheet=True` in `Renderer.guide` and `guide_source`,
+  `markextend guide --cheatsheet`.
+
 ## [0.2.0] — 2026-12-28
 
 ### Added
