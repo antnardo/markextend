@@ -19,11 +19,12 @@ def main(arguments: Sequence[str] | None = None) -> int:
     css.add_argument("--prefix", default="mx-", help="the prefix of the classes (default: %(default)s)")
     css.add_argument("--scope", help="the selector around a rendered text (default: the prefix, .mx)")
     commands.add_parser("js", help="write the script that typesets the formulas with KaTeX")
-    guide = commands.add_parser("guide", help="write the Markdown of the help page for writers")
+    guide = commands.add_parser("guide", help="write the Markdown of the help for writers")
     guide.add_argument("language", nargs="?", choices=("fr", "en"), default="fr")
+    guide.add_argument("--short", action="store_true", help="the list to keep at hand, not the page")
     given = parser.parse_args(arguments)
     if given.command == "guide":
-        sys.stdout.write(guide_source(given.language))
+        sys.stdout.write(guide_source(given.language, short=given.short))
         return 0
     if given.command == "js":
         sys.stdout.write(script())

@@ -19,6 +19,11 @@ def test_guide_writes_the_markdown(capsys):
     assert capsys.readouterr().out == guide_source("en")
 
 
+def test_guide_writes_the_short_one(capsys):
+    assert main(["guide", "--short"]) == 0
+    assert capsys.readouterr().out == guide_source("fr", short=True)
+
+
 def test_a_wrong_prefix_is_an_error_of_usage(capsys):
     with pytest.raises(SystemExit):
         main(["css", "--prefix", "a b"])

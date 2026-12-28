@@ -157,11 +157,29 @@ class Renderer:
         """The same for a line -- a title, a cell -- without a paragraph around it."""
         return str(self._parser.renderInline(text or "", self._env(images, tags, None, rules)))
 
-    def guide(self, language: str = "fr", *, images: bool = True, tags: Sequence[str] = ("pj", "pdf")) -> str:
-        """The help page for writers, as this renderer shows it, without what the site does not offer."""
+    def guide(
+        self,
+        language: str = "fr",
+        *,
+        short: bool = False,
+        images: bool = True,
+        tags: Sequence[str] = ("pj", "pdf"),
+        headings: bool = True,
+        extra: Sequence[str] = (),
+        level: int = 1,
+    ) -> str:
+        """The help for writers, as this renderer shows it, without what the site does not offer.
+
+        :param images: whether the field takes images.
+        :param tags: the tags it takes, among ``"pj"`` and ``"pdf"``.
+
+        The others are those of :func:`~markextend.guide_source`.
+        """
         offered = {*tags, *(["images"] if images else [])}
         offered |= {name for name, on in (("math", self._math), ("code", self._highlight)) if on}
-        return self.render(guide_source(language, offered))
+        return self.render(
+            guide_source(language, offered, short=short, headings=headings, extra=extra, level=level)
+        )
 
     def _env(
         self,

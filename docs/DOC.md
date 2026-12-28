@@ -7,7 +7,7 @@
 - [The style sheet](#the-style-sheet)
 - [Formulas in the page](#formulas-in-the-page)
 - [Coloured code](#coloured-code)
-- [The help page for writers](#the-help-page-for-writers)
+- [The help for writers](#the-help-for-writers)
 - [Addresses of links](#addresses-of-links)
 - [Rules of the site](#rules-of-the-site)
 - [Security](#security)
@@ -251,16 +251,37 @@ pygmentize -S default -f html -a .code > static/code.css
 
 Without Pygments installed, `highlight=True` raises `ImportError`.
 
-## The help page for writers
+## The help for writers
 
-`renderer.guide(language="fr", *, images=True, tags=("pj", "pdf"))` renders the page, in
-`"fr"` or `"en"`, with the sections this site offers: formulas and code follow the
-settings of the renderer, images and tags the parameters.
+`renderer.guide(language="fr", …)` renders the help, in `"fr"` or `"en"`, as this
+renderer shows any text. It leaves out what the site does not offer: formulas and
+coloured code follow the settings of the renderer, the rest these parameters.
 
-`guide_source(language)` returns its Markdown, and `markextend guide en` writes it, to
-start a page of your own from it:
-[French](https://github.com/antnardo/markextend/blob/main/src/markextend/guide_fr.md),
-[English](https://github.com/antnardo/markextend/blob/main/src/markextend/guide_en.md).
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `short` | `False` | a list to keep at hand, without headings, instead of the page |
+| `images` | `True` | the field takes images |
+| `tags` | `("pj", "pdf")` | the tags it takes; the help knows these two |
+| `headings` | `True` | tell how to write a heading |
+| `extra` | `()` | lines of your own, in Markdown |
+| `level` | `1` | the level of the title of the page, from 1 to 5; its sections are one below |
+
+The lines of `extra` are Markdown like any text, one item each. They end the list of the
+short help, and make the last section of the page, "On this site". That is the place for
+what only your site knows: `$\ce{H2O}$` if it loads `mhchem`, its own tags, where its
+images are chosen.
+
+`level` fits the page into yours: `level=3` under an `h2`. The short help has no title.
+
+`guide_source(language, offered, …)` returns the Markdown instead, with the same `short`,
+`headings`, `extra` and `level`; `offered` is what to keep among `"math"`, `"code"`,
+`"images"`, `"pj"` and `"pdf"`, everything by default. The command writes it, to start a
+help of your own from it:
+
+```bash
+markextend guide en
+markextend guide en --short
+```
 
 ## Addresses of links
 

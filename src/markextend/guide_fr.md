@@ -14,13 +14,18 @@ Un retour à la ligne seul ne compte pas ; une ligne vide sépare deux paragraph
 | `` `code` `` | `code` |
 | `[texte](https://example.org)` | [texte](https://example.org) |
 
-En début de ligne, `## Titre` fait un titre, `### Titre` un titre plus petit,
-`> texte` une citation, et `---` seul sur sa ligne un trait.
+Une page de ce site se cite depuis la racine : `[texte](/dossier/page/)`.
+
+<!-- if: headings -->
+En début de ligne, `## Titre` fait un titre, et `### Titre` un titre plus petit.
+
+<!-- end -->
+En début de ligne, `> texte` fait une citation, et `---` seul sur sa ligne un trait.
 
 ## Listes
 
 Une ligne vide avant la liste, puis un élément par ligne. Deux espaces de plus devant
-le tiret font un sous-élément.
+le tiret font un sous-élément ; trois, sous un élément numéroté.
 
 ```text
 - premier élément
@@ -110,9 +115,8 @@ colonne, `---:` l'aligne à droite.
 Entre `::: memelargeur` et `:::`, tous les tableaux prennent la même largeur, et leurs
 colonnes courtes restent étroites.
 
-## Formules
-
 <!-- if: math -->
+## Formules
 
 Les formules s'écrivent en LaTeX : `$x^2$` dans une phrase, `$$…$$` pour une formule
 centrée, `$$…$$ (1)` pour la numéroter.
@@ -127,11 +131,19 @@ L'énergie $E$ vérifie
 
 $$E = \frac{1}{2} m v^2$$ (1)
 
+| On écrit | On obtient |
+| --- | --- |
+| `$\frac{a}{b}$` | $\frac{a}{b}$ |
+| `$\sqrt{2}$` | $\sqrt{2}$ |
+| `$v_0$` | $v_0$ |
+| `$e^{-t/\tau}$` | $e^{-t/\tau}$ |
+| `$\vec{E}$` | $\vec{E}$ |
+
 Un dollar qui n'ouvre pas une formule s'écrit `\$`.
 
-## Images
-
+<!-- end -->
 <!-- if: images -->
+## Images
 
 `![légende](nom.png)`, où `nom.png` est le nom d'une image jointe au texte. Une image
 d'un autre site ne s'affiche pas. Après un `#`, sa largeur et sa place :
@@ -146,25 +158,25 @@ d'un autre site ne s'affiche pas. Après un `#`, sa largeur et sa place :
 Un titre entre guillemets s'affiche sous l'image :
 `![Le montage](montage.png#50,centre "Figure 1 : le montage")`.
 
-## Fichiers à télécharger
-
+<!-- end -->
 <!-- if: pj -->
+## Fichiers à télécharger
 
 `[[pj:nom.zip]]` donne un lien vers le fichier joint `nom.zip` ;
 `[[pj:nom.zip|le programme]]` choisit les mots du lien. Dans un tableau, le trait
 s'écrit `\|`.
 
-## PDF dans la page
-
+<!-- end -->
 <!-- if: pdf -->
+## PDF dans la page
 
 Seul dans son paragraphe, `[[pdf:nom.pdf]]` montre le document ;
 `[[pdf:nom.pdf#page=3|Le cours]]` l'ouvre à la page 3, sous un titre. Dans une phrase,
 c'est un lien.
 
-## Code en couleur
-
+<!-- end -->
 <!-- if: code -->
+## Code en couleur
 
 Trois accents graves et la langue, le code, puis trois accents graves.
 
@@ -177,3 +189,5 @@ print("bonjour")
 ```python
 print("bonjour")
 ```
+
+<!-- end -->

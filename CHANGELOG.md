@@ -3,6 +3,17 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] — unreleased
+
+### Added
+
+- A short help for writers, a list to keep at hand, in French and in English:
+  `short=True` in `Renderer.guide` and `guide_source`, `markextend guide --short`.
+- In both, `headings=False` leaves out how to write a heading, `extra` adds the lines
+  of a site, and `level` sets the level of the title of the page.
+- The page also shows common formulas, how to link to a page of the site, and how to
+  indent an item under a numbered one.
+
 ## [0.1.0] — 2026-12-28
 
 ### Added

@@ -14,13 +14,18 @@ A line break alone does not count; an empty line separates two paragraphs.
 | `` `code` `` | `code` |
 | `[words](https://example.org)` | [words](https://example.org) |
 
-At the start of a line, `## Title` makes a heading, `### Title` a smaller one,
-`> text` a quotation, and `---` alone on its line a rule.
+A page of this site is given from the root: `[words](/folder/page/)`.
+
+<!-- if: headings -->
+At the start of a line, `## Title` makes a heading, and `### Title` a smaller one.
+
+<!-- end -->
+At the start of a line, `> text` makes a quotation, and `---` alone on its line a rule.
 
 ## Lists
 
 An empty line before the list, then one item per line. Two more spaces before the dash
-make a sub-item.
+make a sub-item; three, under a numbered item.
 
 ```text
 - first item
@@ -109,9 +114,8 @@ A heading line, a line of dashes, then a line per row. `:---:` centres a column,
 Between `::: samewidth` and `:::`, all the tables take the same width, and their short
 columns stay narrow.
 
-## Formulas
-
 <!-- if: math -->
+## Formulas
 
 Formulas are written in LaTeX: `$x^2$` in a sentence, `$$…$$` for a centred one,
 `$$…$$ (1)` to number it.
@@ -126,11 +130,19 @@ The energy $E$ satisfies
 
 $$E = \frac{1}{2} m v^2$$ (1)
 
+| You write | You get |
+| --- | --- |
+| `$\frac{a}{b}$` | $\frac{a}{b}$ |
+| `$\sqrt{2}$` | $\sqrt{2}$ |
+| `$v_0$` | $v_0$ |
+| `$e^{-t/\tau}$` | $e^{-t/\tau}$ |
+| `$\vec{E}$` | $\vec{E}$ |
+
 A dollar that does not open a formula is written `\$`.
 
-## Images
-
+<!-- end -->
 <!-- if: images -->
+## Images
 
 `![caption](name.png)`, where `name.png` is the name of an image attached to the text.
 An image from another site does not show. After a `#`, its width and its place:
@@ -145,25 +157,25 @@ An image from another site does not show. After a `#`, its width and its place:
 A title in quotes shows under the image:
 `![The setup](setup.png#50,center "Figure 1: the setup")`.
 
-## Files to download
-
+<!-- end -->
 <!-- if: pj -->
+## Files to download
 
 `[[pj:name.zip]]` gives a link to the attached file `name.zip`;
 `[[pj:name.zip|the program]]` chooses the words of the link. In a table, the bar is
 written `\|`.
 
-## PDFs in the page
-
+<!-- end -->
 <!-- if: pdf -->
+## PDFs in the page
 
 Alone in its paragraph, `[[pdf:name.pdf]]` shows the document;
 `[[pdf:name.pdf#page=3|The lecture]]` opens it at page 3, under a title. In a sentence
 it is a link.
 
-## Coloured code
-
+<!-- end -->
 <!-- if: code -->
+## Coloured code
 
 Three backticks and the language, the code, then three backticks.
 
@@ -176,3 +188,5 @@ print("hello")
 ```python
 print("hello")
 ```
+
+<!-- end -->

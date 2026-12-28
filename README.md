@@ -134,11 +134,24 @@ formulas and applies the colours given by their code. Macros and texts loaded la
 [`examples/page.py`](https://github.com/antnardo/markextend/blob/main/examples/page.py)
 writes a whole page.
 
-### The help page
+### The help for writers
 
 `renderer.guide("fr")` or `renderer.guide("en")` gives the HTML of a page that explains
-the syntax to writers, rendered as their texts are, and without the sections on what
-your site does not offer.
+the syntax to writers, rendered as their texts are. With `short=True`, it is a list to
+keep at hand, small enough to fold under a text field:
+
+```python
+renderer.guide(
+    "en",
+    short=True,
+    images=False,  # this field takes no images,
+    tags=(),  # no files,
+    headings=False,  # and no headings
+    extra=["**Drafts**: only you see them."],  # a line of your own
+)
+```
+
+Neither mentions what your site does not offer.
 
 ## Limits
 
