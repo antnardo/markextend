@@ -1,0 +1,101 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "markextend"
+dynamic = ["version"]
+description = "Markdown with classes, boxes, formulas, sized images and file tags, rendered to HTML that is safe under a strict CSP."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "antnardo", email = "antnardo@users.noreply.github.com" }]
+keywords = ["markdown", "markdown-it", "html", "katex", "csp", "bootstrap"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Natural Language :: French",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Typing :: Typed",
+]
+dependencies = [
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
+]
+
+[project.optional-dependencies]
+# Colouring the fenced code blocks.
+code = ["pygments>=2.17"]
+
+[project.scripts]
+markextend = "markextend.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/antnardo/markextend"
+Documentation = "https://github.com/antnardo/markextend/blob/main/docs/DOC.md"
+Repository = "https://github.com/antnardo/markextend"
+Issues = "https://github.com/antnardo/markextend/issues"
+Changelog = "https://github.com/antnardo/markextend/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pygments>=2.17",
+    "types-pygments",
+    # the PDF reading of the same dialect, compared in tests/test_pdf_reading.py
+    "reportlab_layout[markdown]>=1.16",
+]
+
+# The version lives in the module: a single source, which the publish workflow
+# checks against the tag.
+[tool.hatch.version]
+path = "src/markextend/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/markextend"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/docs",
+    "/examples",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "N", "C4", "PTH", "RET"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # unicode look-alikes: the prose uses typographic dashes
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+mypy_path = ["src"]
+explicit_package_bases = true
+ignore_missing_imports = true
+disallow_untyped_defs = true

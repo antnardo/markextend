@@ -1,0 +1,173 @@
+"""The parser, assembled once for a site, and the texts it renders.
+
+The dialect is CommonMark with tables and strikethrough, the ``dollarmath``, ``container``
+and ``attrs`` plugins of mdit-py-plugins, set as ``reportlab_layout.markdown`` sets them:
+a page and a PDF cut the same text the same way. Raw HTML is off, so a tag someone types
+shows as text, and markdown-it itself refuses ``javascript:`` links.
+
+``$$…$$`` displays a formula wherever it stands, as in LaTeX: people write it on the line
+that follows a sentence, without a blank line, and the paragraph must not read a dollar,
+an inline formula and another dollar.
+"""
+
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
+
+from markdown_it import MarkdownIt
+from markdown_it.rules_core import StateCore
+from mdit_py_plugins.attrs import attrs_plugin
+from mdit_py_plugins.container import container_plugin
+from mdit_py_plugins.dollarmath import dollarmath_plugin
+
+from markextend.attributes import span_attributes
+from markextend.guide import guide_source
+from markextend.html import RENDER_RULES
+from markextend.models import JOB, Job, PdfViewer, Resolver, TokenRule, job_of
+from markextend.tables import dress_tables
+from markextend.tags import show_pdfs, tags_to_links
+from markextend.theme import Theme
+
+__all__ = ["Renderer"]
+
+
+def _site_rules(state: StateCore) -> None:
+    for rule in job_of(state.env).rules:
+        rule(state)
+
+
+def _dress_spans(state: StateCore) -> None:
+    theme = job_of(state.env).theme
+    for token in state.tokens:
+        for child in token.children or ():
+            if child.type == "span_open":
+                child.attrs = dict(span_attributes(child.attrs, theme))
+
+
+def _highlighter() -> Callable[[str, str, str], str]:
+    try:
+        from pygments import highlight
+        from pygments.formatters import HtmlFormatter
+        from pygments.lexers import get_lexer_by_name
+        from pygments.util import ClassNotFound
+    except ImportError as error:
+        raise ImportError('highlight=True needs Pygments: pip install "markextend[code]"') from error
+
+    def colour(code: str, language: str, attributes: str) -> str:
+        """Classes, never styles. An empty answer has markdown-it write the code escaped."""
+        try:
+            lexer = get_lexer_by_name(language) if language else None
+        except ClassNotFound:
+            lexer = None
+        if lexer is None:
+            return ""
+        return f'<pre class="code"><code>{highlight(code, lexer, HtmlFormatter(nowrap=True))}</code></pre>'
+
+    return colour
+
+
+class Renderer:
+    """Renders the texts of a site. Build one and keep it: it holds no state of a text.
+
+    :param theme: the names of the CSS classes.
+    :param math: read ``$…$`` and ``$$…$$``; off, a dollar is a dollar.
+    :param highlight: colour the fenced code whose language is known; needs ``markextend[code]``.
+    :param typographer: ``(c)`` → ©, ``...`` → …, ``--`` → –.
+    :param link: corrects the address of each link the writer typed, once markdown-it has
+        accepted it; :func:`~markextend.from_root` is one. It is not called for tags.
+    :param link_class: the class of the links that tags give.
+    """
+
+    def __init__(
+        self,
+        theme: Theme | None = None,
+        *,
+        math: bool = True,
+        highlight: bool = False,
+        typographer: bool = False,
+        link: Callable[[str], str] | None = None,
+        link_class: str = "piece-jointe",
+    ) -> None:
+        self.theme = theme or Theme()
+        self._math, self._highlight = math, highlight
+        self._link, self._link_class = link, link_class
+        self._parser = self._assemble(typographer)
+
+    def _assemble(self, typographer: bool) -> MarkdownIt:
+        options: dict[str, Any] = {"html": False, "linkify": False, "typographer": typographer}
+        if self._highlight:
+            options["highlight"] = _highlighter()
+        parser = MarkdownIt("commonmark", options)
+        parser.enable(["table", "strikethrough"])
+        if typographer:
+            parser.enable("replacements")
+        if self._math:
+            dollarmath_plugin(parser, allow_space=True, double_inline=True)
+        container_plugin(parser, "classes", validate=lambda info, markup: True)
+        attrs_plugin(parser, after=(), spans=True)
+        for kind, rule in RENDER_RULES.items():
+            parser.add_render_rule(kind, rule)
+        # The order matters: the site's rules see the links that tags gave, and the tables
+        # are measured on the words left to read.
+        parser.core.ruler.push("markextend_links", self._correct_links)
+        parser.core.ruler.push("markextend_pdfs", show_pdfs)
+        parser.core.ruler.push("markextend_tags", tags_to_links)
+        parser.core.ruler.push("markextend_site", _site_rules)
+        parser.core.ruler.push("markextend_tables", dress_tables)
+        parser.core.ruler.push("markextend_spans", _dress_spans)
+        return parser
+
+    def _correct_links(self, state: StateCore) -> None:
+        if self._link is None:
+            return
+        for token in state.tokens:
+            for child in token.children or ():
+                if child.type == "link_open" and (href := child.attrGet("href")) is not None:
+                    child.attrSet("href", self._link(str(href)))
+
+    def render(
+        self,
+        text: str | None,
+        *,
+        images: Resolver | None = None,
+        tags: Mapping[str, Resolver] | None = None,
+        pdf_viewer: PdfViewer | None = None,
+        rules: Sequence[TokenRule] = (),
+    ) -> str:
+        """The HTML of a text, safe to put in a page as it stands.
+
+        :param images: the name of an image → its address. An unknown name shows the
+            caption; no address of the web is ever loaded.
+        :param tags: the tags of this text, ``{"pj": files, "pdf": files}``: the word
+            before the colon → what resolves the names after it. A word that is not
+            there is not a tag, and stays as typed.
+        :param pdf_viewer: writes the viewer of a ``[[pdf:…]]`` alone in its paragraph.
+            Without one -- in a feed, say -- it is a link like the others.
+        :param rules: markdown-it core rules of the site, run after the tags.
+        """
+        return str(self._parser.render(text or "", self._env(images, tags, pdf_viewer, rules)))
+
+    def render_inline(
+        self,
+        text: str | None,
+        *,
+        images: Resolver | None = None,
+        tags: Mapping[str, Resolver] | None = None,
+        rules: Sequence[TokenRule] = (),
+    ) -> str:
+        """The same for a line -- a title, a cell -- without a paragraph around it."""
+        return str(self._parser.renderInline(text or "", self._env(images, tags, None, rules)))
+
+    def guide(self, language: str = "fr", *, images: bool = True, tags: Sequence[str] = ("pj", "pdf")) -> str:
+        """The help page for writers, as this renderer shows it, without what the site does not offer."""
+        offered = {*tags, *(["images"] if images else [])}
+        offered |= {name for name, on in (("math", self._math), ("code", self._highlight)) if on}
+        return self.render(guide_source(language, offered))
+
+    def _env(
+        self,
+        images: Resolver | None,
+        tags: Mapping[str, Resolver] | None,
+        pdf_viewer: PdfViewer | None,
+        rules: Sequence[TokenRule],
+    ) -> dict[str, Any]:
+        return {JOB: Job(self.theme, images, tags or {}, self._link_class, pdf_viewer, tuple(rules))}

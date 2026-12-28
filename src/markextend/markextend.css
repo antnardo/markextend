@@ -1,0 +1,84 @@
+/* The classes that markextend writes, as `markextend css` gives them. Put your own rules in
+   another file, and change the colours through the custom properties below. */
+.mx {
+  --mx-border: var(--bs-border-color, #bbb);
+  --mx-ground: var(--bs-tertiary-bg, #f4f4f4);
+  --mx-quiet: var(--bs-secondary-color, #6c757d);
+  --mx-radius: var(--bs-border-radius, 4px);
+  --mx-red: #c0392b;
+  --mx-green: #1e8449;
+  --mx-blue: #1a5fa8;
+  --mx-orange: #e67e22;
+  --mx-highlight: #fff3a3;
+  overflow-wrap: break-word;
+}
+.mx::after { content: ""; display: block; clear: both; }
+
+/* ::: gauche, centre, droite, justifie */
+.mx .mx-gauche { text-align: left; }
+.mx .mx-centre { text-align: center; }
+.mx .mx-droite { text-align: right; }
+.mx .mx-justifie { text-align: justify; }
+
+/* [words]{.gris .petit} */
+.mx .mx-gris { color: var(--mx-quiet); }
+.mx .mx-rouge { color: var(--mx-red); }
+.mx .mx-vert { color: var(--mx-green); }
+.mx .mx-bleu { color: var(--mx-blue); }
+.mx .mx-petit { font-size: .85em; }
+.mx .mx-grand { font-size: 1.2em; }
+.mx .mx-souligne { text-decoration: underline; }
+.mx .mx-surligne { background: var(--mx-highlight); color: #000; }
+
+/* ::: cadre, and the boxes: info, astuce, attention, danger */
+.mx .mx-cadre { border: 1px solid var(--mx-border); border-radius: var(--mx-radius); padding: .5rem .75rem; margin-bottom: 1rem; }
+.mx .mx-encadre { border-left: 5px solid var(--mx-box); border-radius: var(--mx-radius); background: color-mix(in srgb, var(--mx-box) 10%, transparent); padding: .6rem 1rem; margin: 1rem 0; }
+.mx .mx-info { --mx-box: var(--mx-blue); }
+.mx .mx-astuce { --mx-box: var(--mx-green); }
+.mx .mx-attention { --mx-box: var(--mx-orange); }
+.mx .mx-danger { --mx-box: var(--mx-red); }
+.mx .mx-cadre > :first-child, .mx .mx-encadre > :first-child { margin-top: 0; }
+.mx .mx-cadre > :last-child, .mx .mx-encadre > :last-child, .mx .alert > :last-child { margin-bottom: 0; }
+
+/* ::: colonnes, ::: nouvellepage */
+.mx .mx-colonnes { columns: 2 18rem; column-gap: 2rem; }
+.mx .mx-colonnes > :first-child { margin-top: 0; }
+@media print { .mx .mx-saut-de-page { break-before: page; } }
+
+/* Tables. A table is a block: "::: centre" centres its text, equal margins centre the table. */
+.mx .table-scroll { overflow-x: auto; }
+.mx .table-scroll table { border-collapse: collapse; }
+.mx :where(.table-scroll th, .table-scroll td) { border: 1px solid var(--mx-border); padding: .25rem .5rem; text-align: inherit; }
+.mx table th { background: var(--mx-ground); }
+.mx .mx-tableau { margin-bottom: .5rem; }
+.mx .mx-meme-largeur table { width: 100%; }
+.mx .mx-colonne-courte { width: 1%; white-space: nowrap; }
+.mx .mx-centre table, .mx .text-center table { margin-inline: auto; }
+
+/* Formulas: $$…$$ on its own line, and $$…$$ (1), whose number stands at the right edge. */
+.mx .math.affichee { display: block; overflow-x: auto; overflow-y: hidden; }
+.mx .mx-equation { position: relative; }
+.mx .mx-etiquette { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+
+/* Images: ![caption](name.png#50,centre "a title shown under it") */
+.mx img { max-width: 100%; height: auto; }
+.mx .mx-figure { display: inline-block; vertical-align: top; max-width: 100%; }
+.mx .mx-figure img { display: block; width: 100%; }
+.mx .mx-legende { display: block; margin-top: .3rem; font-size: .85rem; color: var(--mx-quiet); text-align: center; }
+.mx .mx-img-25 { width: 25%; }
+.mx .mx-img-50 { width: 50%; }
+.mx .mx-img-75 { width: 75%; }
+.mx .mx-img-100 { width: 100%; }
+.mx .mx-img-centre { display: block; margin-inline: auto; }
+.mx .mx-img-gauche { float: left; margin: 0 1rem .5rem 0; }
+.mx .mx-img-droite { float: right; margin: 0 0 .5rem 1rem; }
+[data-bs-theme=dark] .mx img.schema { background: #fff; padding: .5rem; border-radius: var(--mx-radius); }
+@media (max-width: 700px) {
+  .mx .mx-img-25, .mx .mx-img-50 { width: 100%; }
+  .mx .mx-img-gauche, .mx .mx-img-droite { float: none; margin: 0 0 .5rem; }
+}
+
+/* Quotations and code */
+.mx blockquote { border-left: 3px solid var(--mx-border); margin: 1rem 0; padding-left: .75rem; color: var(--mx-quiet); }
+.mx pre { background: var(--mx-ground); border-radius: var(--mx-radius); padding: .75rem 1rem; overflow-x: auto; }
+.mx pre code { color: inherit; }
