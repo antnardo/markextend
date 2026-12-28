@@ -1,0 +1,160 @@
+# markextend
+
+[![CI](https://github.com/antnardo/markextend/actions/workflows/ci.yml/badge.svg)](https://github.com/antnardo/markextend/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/markextend.svg)](https://pypi.org/project/markextend/)
+[![Python](https://img.shields.io/pypi/pyversions/markextend.svg)](https://pypi.org/project/markextend/)
+[![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/antnardo/markextend/blob/main/LICENSE)
+
+Let the people who write on your site centre a block, colour a word, frame a warning,
+number a formula, size an image and link a file, all in Markdown. markextend turns their
+text into HTML that you can put in a page as it stands, even under a strict
+`Content-Security-Policy`.
+
+## The goal
+
+Plain Markdown has no way to centre a line or to set an image at half width. The usual
+answer is to allow raw HTML, then to clean it: a sanitiser to configure, `style`
+attributes that a strict policy refuses, and writers who have to know HTML.
+
+markextend adds the few things that are missing to the Markdown itself, and never lets
+HTML through.
+
+```python
+from markextend import Renderer
+
+renderer = Renderer()
+print(renderer.render("""
+::: warning
+The answer is [wrong]{.red}: $E = mc^2$.
+:::
+
+![The setup](setup.png#50,center)
+""", images={"setup.png": "/media/42.png"}))
+```
+
+```html
+<div class="mx-encadre mx-attention">
+<p>The answer is <span class="mx-rouge">wrong</span>: <span class="math inline"><span class="math">E = mc^2</span></span>.</p>
+</div>
+<p><img class="mx-img mx-img-50 mx-img-centre" src="/media/42.png" alt="The setup" loading="lazy"></p>
+```
+
+The package gives you this HTML, a style sheet for its classes and a help page for your
+writers. Where the images and files are, who may see them, how a PDF is shown and the
+script that typesets the formulas stay with your site.
+
+## The means
+
+1. **One parser.** [markdown-it-py](https://github.com/executablebooks/markdown-it-py)
+   reads the text, as CommonMark, with raw HTML off: a tag someone types shows as text.
+2. **A closed list of words.** `red`, `box` or `warning` lead to a CSS class. A word that
+   is not in the list does nothing, and no attribute is ever copied from the text.
+3. **Classes, never styles.** A `style` attribute would be refused by a strict policy;
+   everything is a class, with the prefix you choose, or Bootstrap's where it has one.
+4. **Names, never addresses.** A writer cites `setup.png`; your site says where it is, or
+   that it does not know it. No image is ever loaded from elsewhere.
+5. **Formulas left to the browser.** They come out escaped, in a `span` that KaTeX reads.
+
+## Installation
+
+```bash
+pip install markextend
+```
+
+Python 3.11 or later. It brings `markdown-it-py` and `mdit-py-plugins`, which read the
+text. To colour the code blocks, `pip install "markextend[code]"` adds Pygments.
+
+It does not depend on a web framework.
+
+## What writers can type
+
+| Typed | Effect |
+| --- | --- |
+| `::: center` … `:::` | a block, centred; also `left`, `right`, `justify`, `box`, `columns`, `newpage` |
+| `::: {.small .gray}` … `:::` | a block with several classes |
+| `::: info` … `:::` | a box; also `tip`, `warning`, `danger` |
+| `[words]{.red}` | words; also `green`, `blue`, `gray`, `small`, `large`, `underline`, `mark` |
+| `[words]{color="#c62828"}` | another colour |
+| `::: samewidth` … `:::` | all the tables inside take the same width |
+| `$x^2$`, `$$x^2$$`, `$$x^2$$ (1)` | a formula, displayed, numbered |
+| `![caption](name.png#50,center "Title")` | an image: its width, its place, a title under it |
+| `[[pj:name.zip\|words]]` | a link to a file |
+| `[[pdf:name.pdf#page=3\|Title]]` | a PDF shown in the page |
+
+Each word has a French equal (`centre`, `rouge`, `cadre`, `attention`…); the
+[documentation](https://github.com/antnardo/markextend/blob/main/docs/DOC.md) lists them
+all.
+
+## In a site
+
+Build one renderer and keep it: it holds nothing of a text, and serves every thread.
+
+```python
+from markextend import Renderer, Theme, from_root
+
+renderer = Renderer(
+    Theme("doc-", bootstrap=True),  # doc-cadre, but text-center and alert-info
+    link=from_root,                 # docs/12 → /docs/12, www.example.org → https://…
+)
+
+print(renderer.render(
+    "::: box\nSee [[pj:report.pdf|the report]] and [the rules](docs/12).\n:::",
+    tags={"pj": {"report.pdf": "/media/7"}},
+))
+```
+
+```html
+<div class="doc-cadre">
+<p>See <a href="/media/7" class="piece-jointe">the report</a> and <a href="/docs/12">the rules</a>.</p>
+</div>
+```
+
+`images` and each of the `tags` take a mapping, or a function that returns `None` for a
+name it does not know. The name is then written in italics, without a link.
+
+### The style sheet
+
+```bash
+markextend css --prefix doc- > static/doc.css
+```
+
+It applies inside an element of class `doc`, the prefix without its dash; `--scope` sets
+another selector. The colours are custom properties, which follow Bootstrap's and its
+dark theme when the page has it.
+
+### The formulas
+
+KaTeX typesets each `.math` from its text. The script is ten lines, given in the
+[documentation](https://github.com/antnardo/markextend/blob/main/docs/DOC.md#formulas-in-the-page);
+[`examples/page.py`](https://github.com/antnardo/markextend/blob/main/examples/page.py)
+writes a whole page that uses it.
+
+### The help page
+
+`renderer.guide("fr")` or `renderer.guide("en")` gives the HTML of a page that explains
+the syntax to writers, rendered as their texts are, and without the sections on what
+your site does not offer.
+
+## Limits
+
+- The dialect is closed: no way to add a class of your own to it yet.
+- The CSS classes are French words after the prefix (`doc-cadre`, `doc-gris`), whichever
+  language the writer uses.
+- A colour given by its code, `{color=…}`, needs a line of JavaScript to show, since a
+  policy that refuses styles refuses it in the HTML.
+- The HTML a PDF viewer returns goes into the page as it stands: escaping it is up to
+  your site.
+
+## Development
+
+```bash
+uv sync --group dev
+uv run ruff format src tests examples
+uv run ruff check src tests examples
+uv run mypy
+uv run pytest -q
+```
+
+## License
+
+MIT
