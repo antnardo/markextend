@@ -65,6 +65,6 @@ class TestPage:
 
 @pytest.mark.parametrize("source", EXAMPLES)
 def test_an_example_leaves_no_syntax_behind(source):
-    html = Renderer().render(source, images=str, tags={"pj": str, "pdf": str})
+    html = Renderer(notes=True).render(source, images=str, tags={"pj": str, "pdf": str})
     words = re.sub(r"<(code|pre)\b.*?</\1>|<span class=\"math.*?</span>|<[^>]+>", "", html, flags=re.S)
-    assert not re.search(r":::|\{\.|\]\(|\[\[|\*\*|~~|<div>|<span>", words)
+    assert not re.search(r":::|\{\.|\]\(|\[\[|\*\*|~~|\[\^|<div>|<span>", words)

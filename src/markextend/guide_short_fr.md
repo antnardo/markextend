@@ -36,6 +36,9 @@
 <!-- if: pdf -->
 - **PDF** montré dans la page : `[[pdf:nom.pdf]]`, seul dans son paragraphe ; à la page 3 et sous un titre : `[[pdf:nom.pdf#page=3|Titre]]`.
 <!-- end -->
+<!-- if: notes -->
+- **Notes de bas de page** : `[^1]` dans la phrase, puis `[^1]: La note.` sur une ligne à part.
+<!-- end -->
 <!-- if: code -->
 - **Code en couleur** : ```` ```python ```` sur une ligne, le code, puis ```` ``` ```` seul sur une ligne.
 <!-- end -->

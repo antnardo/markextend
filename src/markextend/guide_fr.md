@@ -175,6 +175,22 @@ Seul dans son paragraphe, `[[pdf:nom.pdf]]` montre le document ;
 c'est un lien.
 
 <!-- end -->
+<!-- if: notes -->
+## Notes de bas de page
+
+`[^1]` dans la phrase appelle une note, et une ligne `[^1]:` la donne, n'importe où dans
+le texte.
+
+```text
+La Terre est à 150 millions de kilomètres du Soleil[^1].
+
+[^1]: En moyenne, car son orbite n'est pas un cercle.
+```
+
+Les notes s'affichent à la fin, numérotées dans l'ordre des appels. À la place de `1`, un
+nom sans espace convient aussi : `[^orbite]`.
+
+<!-- end -->
 <!-- if: code -->
 ## Code en couleur
 

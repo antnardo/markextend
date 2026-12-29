@@ -28,6 +28,7 @@ it its shape. This page explains the whole syntax, with the result under each ex
 - [Images](#images)
 - [Files to download](#files-to-download)
 - [A PDF in the page](#a-pdf-in-the-page)
+- [Footnotes](#footnotes)
 - [Code](#code)
 - [Typing a sign as it is](#typing-a-sign-as-it-is)
 - [A complete example](#a-complete-example)
@@ -47,6 +48,7 @@ it its shape. This page explains the whole syntax, with the result under each ex
 | a formula | `$x^2$` |
 | an image | `![description](name.png)` |
 | an attached file | `[[pj:name.zip\|words of the link]]` |
+| a footnote | `a fact[^1]`, then `[^1]: The note.` on a line of its own |
 
 ## Paragraphs and line breaks
 
@@ -509,6 +511,31 @@ Download [[pj:measures.zip]] or [[pj:measures.zip|the table of measures]].
 - Its title comes after the bar.
 - In a sentence, or where the site cannot show a PDF, it is a link.
 
+## Footnotes
+
+`[^1]` in the sentence calls a note. The note itself is written on a line of its own, which
+starts with `[^1]:`, anywhere in the text: right below the paragraph, or at the very end.
+
+```markdown
+The Earth is 150 million kilometres from the Sun[^distance], and light takes eight minutes
+to cover them[^1].
+
+[^distance]: On **average**: its orbit is not a circle.
+
+[^1]: Divide the distance by $c$. See [how the metre is defined](/metre/).
+```
+
+<img src="images/notes-en.png" alt="Two calls, and the two notes at the end of the text" width="680">
+
+- The notes show **at the end of the text**, numbered in the order of the calls, whatever
+  their names. A click on the call leads to the note, and the arrow back to the call.
+- The name is a number or a word, without spaces. It does not show.
+- A note takes bold, a link, a formula, a file. For a second paragraph, an empty line, then
+  four spaces at the start of the line.
+- The same note may be called several times: it then has as many arrows.
+- An empty line separates the note from the paragraph that follows; without it, the
+  paragraph is part of the note.
+
 ## Code
 
 In a sentence, between backticks: `` `x = 1` ``. On several lines, between two lines of
@@ -601,6 +628,8 @@ The details are in [[pj:measures.zip|the table of measures]].
 | A formula shows in red | its LaTeX has an error | check the braces and the names |
 | The description replaces the image | the image is not attached, or has another name | check the name, the extension and the capitals |
 | `![…](my image.png)` stays as typed | the name contains a space | `![…](<my image.png>)` |
+| `[^1]` stays as typed | no line `[^1]:` gives the note, or it has another name | add it |
+| A note does not show | nothing calls it | put `[^1]` in the text |
 | A paragraph shows as code | it starts with four spaces | remove them |
 
 ## All the names

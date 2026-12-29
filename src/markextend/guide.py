@@ -14,7 +14,7 @@ from importlib.resources import files
 __all__ = ["OPTIONAL", "guide_source"]
 
 #: What a part of the guide may depend on, besides the headings.
-OPTIONAL = frozenset({"math", "code", "images", "pj", "pdf"})
+OPTIONAL = frozenset({"math", "code", "notes", "images", "pj", "pdf"})
 _PART = re.compile(r"^<!-- if: (\w+) -->\n(.*?)^<!-- end -->\n", re.MULTILINE | re.DOTALL)
 _PIECE = re.compile(r"<!-- if: (\w+) -->(.*?)<!-- end -->")
 _OWN_SECTION = {"fr": "Sur ce site", "en": "On this site"}

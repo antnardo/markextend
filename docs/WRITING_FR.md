@@ -29,6 +29,7 @@ chaque exemple.
 - [Images](#images)
 - [Fichiers à télécharger](#fichiers-à-télécharger)
 - [PDF dans la page](#pdf-dans-la-page)
+- [Notes de bas de page](#notes-de-bas-de-page)
 - [Code](#code)
 - [Écrire un signe tel quel](#écrire-un-signe-tel-quel)
 - [Un exemple complet](#un-exemple-complet)
@@ -48,6 +49,7 @@ chaque exemple.
 | une formule | `$x^2$` |
 | une image | `![description](nom.png)` |
 | un fichier joint | `[[pj:nom.zip\|texte du lien]]` |
+| une note de bas de page | `un fait[^1]`, puis `[^1]: La note.` sur une ligne à part |
 
 ## Paragraphes et retours à la ligne
 
@@ -517,6 +519,31 @@ Télécharger [[pj:mesures.zip]] ou [[pj:mesures.zip|le tableau des mesures]].
 - Après la barre vient son titre.
 - Dans une phrase, ou là où le site ne sait pas montrer un PDF, c'est un lien.
 
+## Notes de bas de page
+
+`[^1]` dans la phrase appelle une note. La note elle-même s'écrit sur une ligne à part, qui
+commence par `[^1]:`, n'importe où dans le texte : juste sous le paragraphe, ou tout à la
+fin.
+
+```markdown
+La Terre est à 150 millions de kilomètres du Soleil[^distance], et la lumière met huit
+minutes à les parcourir[^1].
+
+[^distance]: En **moyenne** : son orbite n'est pas un cercle.
+
+[^1]: On divise la distance par $c$. Voir [la définition du mètre](/metre/).
+```
+
+<img src="images/notes-fr.png" alt="Deux appels de note, et les deux notes à la fin du texte" width="680">
+
+- Les notes s'affichent **à la fin du texte**, numérotées dans l'ordre des appels, quel que
+  soit leur nom. Un clic sur l'appel mène à la note, et la flèche ramène à l'appel.
+- Le nom est un nombre ou un mot, sans espace. Il ne s'affiche pas.
+- Une note accepte du gras, un lien, une formule, un fichier. Pour un second paragraphe,
+  une ligne vide, puis quatre espaces en début de ligne.
+- La même note peut être appelée plusieurs fois : elle a alors autant de flèches.
+- Une ligne vide sépare la note du paragraphe suivant ; sinon, il en fait partie.
+
 ## Code
 
 Dans une phrase, entre accents graves : `` `x = 1` ``. Sur plusieurs lignes, entre deux
@@ -609,6 +636,8 @@ Le détail est dans [[pj:mesures.zip|le tableau des mesures]].
 | Une formule s'affiche en rouge | son LaTeX a une erreur | vérifier les accolades et les noms |
 | La description remplace l'image | l'image n'est pas jointe, ou son nom diffère | vérifier le nom, l'extension et les majuscules |
 | `![…](mon image.png)` reste tel quel | le nom contient une espace | `![…](<mon image.png>)` |
+| `[^1]` reste tel quel | aucune ligne `[^1]:` ne donne la note, ou elle porte un autre nom | l'ajouter |
+| Une note n'apparaît pas | rien ne l'appelle | mettre `[^1]` dans le texte |
 | Un paragraphe s'affiche comme du code | il commence par quatre espaces | les enlever |
 
 ## Tous les noms

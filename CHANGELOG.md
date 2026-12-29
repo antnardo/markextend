@@ -3,6 +3,22 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] — unreleased
+
+### Added
+
+- Footnotes, `[^1]` and `[^1]: The source.`, with `Renderer(notes=True)`. They are off by
+  default, and a text without a note gives the same HTML either way.
+- `notes_prefix` and `language` in `Renderer.render`: what the identifiers of the footnotes
+  start with, and the language of their labels.
+- The three helps explain the footnotes, where the renderer reads them.
+
+### Changed
+
+- `guide_source()` and `markextend guide`, which give every part by default, now include the
+  footnotes; the part is named `"notes"`.
+- `mdit-py-plugins` 0.4.1 or later.
+
 ## [0.3.2] — 2026-12-28
 
 ### Changed

@@ -174,6 +174,21 @@ Alone in its paragraph, `[[pdf:name.pdf]]` shows the document;
 it is a link.
 
 <!-- end -->
+<!-- if: notes -->
+## Footnotes
+
+`[^1]` in the sentence calls a note, and a line `[^1]:` gives it, anywhere in the text.
+
+```text
+The Earth is 150 million kilometres from the Sun[^1].
+
+[^1]: On average, since its orbit is not a circle.
+```
+
+The notes show at the end, numbered in the order of the calls. In place of `1`, a name
+without spaces does as well: `[^orbit]`.
+
+<!-- end -->
 <!-- if: code -->
 ## Coloured code
 

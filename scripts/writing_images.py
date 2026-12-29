@@ -34,7 +34,8 @@ _PENDULUM = (
 _PAGE_STYLE = """
 body { margin: 0; background: #fff; color: #1f2328; font: 16px/1.5 -apple-system, "Segoe UI", sans-serif }
 .mx { box-sizing: border-box; width: 680px; padding: 14px 20px; border: 1px solid #d0d7de }
-.mx { display: flow-root }
+.mx:not([hidden]) { display: flow-root }
+.mx[hidden] { display: none }
 .mx > :first-child { margin-top: 0 } .mx > :last-child { margin-bottom: 0 }
 .mx pre { padding: 10px 12px; background: #f6f8fa } .mx blockquote { margin-inline: 0 }
 """
@@ -58,14 +59,14 @@ def digests() -> dict[str, str]:
 def _document(katex: Path) -> str:
     from pygments.formatters import HtmlFormatter
 
-    renderer = Renderer(highlight=True)
+    renderer = Renderer(highlight=True, notes=True)
     files = {"pj": lambda name: f"#{name}", "pdf": lambda name: f"#{name}"}
 
-    def rendered(source: str) -> str:
-        return renderer.render(source, images=lambda _: _PENDULUM, tags=files)
+    def rendered(source: str, picture: str) -> str:
+        return renderer.render(source, images=lambda _: _PENDULUM, tags=files, notes_prefix=picture)
 
     parts = [
-        f'<div class="mx" id="{picture}">{rendered(source)}</div>'
+        f'<div class="mx" id="{picture}">{rendered(source, picture)}</div>'
         for page in PAGES
         for picture, source in examples(page).items()
     ]
@@ -94,6 +95,11 @@ def main(katex: Path) -> None:
         if page.locator(".katex-error").count() or not page.locator(".katex").count():
             raise SystemExit("KaTeX is missing, or refused a formula")
         for picture in digests():
+            # alone on the page: an example added above another would shift it by part of a pixel
+            page.evaluate(
+                "one => document.querySelectorAll('.mx').forEach(each => { each.hidden = each.id !== one })",
+                picture,
+            )
             page.locator(f'[id="{picture}"]').screenshot(path=DOCS / picture)
         browser.close()
     source.unlink()

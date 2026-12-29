@@ -24,6 +24,7 @@ from markextend.attributes import span_attributes
 from markextend.guide import guide_source
 from markextend.html import RENDER_RULES
 from markextend.models import JOB, Job, PdfViewer, Resolver, TokenRule, job_of
+from markextend.notes import LANGUAGES, id_prefix, link_notes_back, read_notes
 from markextend.tables import dress_tables
 from markextend.tags import show_pdfs, tags_to_links
 from markextend.theme import Theme
@@ -85,6 +86,8 @@ class Renderer:
     :param theme: the names of the CSS classes.
     :param math: read ``$…$`` and ``$$…$$``; off, a dollar is a dollar.
     :param highlight: colour the fenced code whose language is known; needs ``markextend[code]``.
+    :param notes: read the footnotes, ``[^1]`` and ``[^1]: The source.``; off by default, since
+        a page of several texts then has to give each a ``notes_prefix``.
     :param typographer: ``(c)`` → ©, ``...`` → …, ``--`` → –.
     :param link: corrects the address of each link the writer typed, once markdown-it has
         accepted it; :func:`~markextend.from_root` is one. It is not called for tags.
@@ -98,11 +101,12 @@ class Renderer:
         math: bool = True,
         highlight: bool = False,
         typographer: bool = False,
+        notes: bool = False,
         link: Callable[[str], str] | None = None,
         link_class: str = "piece-jointe",
     ) -> None:
         self.theme = theme or Theme()
-        self._math, self._highlight = math, highlight
+        self._math, self._highlight, self._notes = math, highlight, notes
         self._link, self._link_class = link, link_class
         self._parser = self._assemble(typographer)
 
@@ -118,6 +122,8 @@ class Renderer:
             dollarmath_plugin(parser, allow_space=True, double_inline=True)
         container_plugin(parser, "classes", validate=lambda info, markup: True)
         attrs_plugin(parser, after=(), spans=True)
+        if self._notes:
+            read_notes(parser)
         for kind, rule in RENDER_RULES.items():
             parser.add_render_rule(kind, rule)
         # The order matters: the site's rules see the links that tags gave, and the tables
@@ -128,6 +134,8 @@ class Renderer:
         parser.core.ruler.push("markextend_site", _site_rules)
         parser.core.ruler.push("markextend_tables", dress_tables)
         parser.core.ruler.push("markextend_spans", _dress_spans)
+        if self._notes:
+            parser.core.ruler.push("markextend_notes_back", link_notes_back)
         return parser
 
     def _correct_links(self, state: StateCore) -> None:
@@ -146,6 +154,8 @@ class Renderer:
         tags: Mapping[str, Resolver] | None = None,
         pdf_viewer: PdfViewer | None = None,
         rules: Sequence[TokenRule] = (),
+        notes_prefix: str = "",
+        language: str = "fr",
     ) -> str:
         """The HTML of a text, safe to put in a page as it stands.
 
@@ -157,11 +167,22 @@ class Renderer:
         :param pdf_viewer: writes the viewer of a ``[[pdf:…]]`` alone in its paragraph.
             Without one -- in a feed, say -- it is a link like the others.
         :param rules: markdown-it core rules of the site, run after the tags.
+        :param notes_prefix: what the identifiers of the footnotes start with, such as the
+            number of the text in the site: two texts of a page must not share it. Any
+            string is safe. Without one, it is the prefix of the theme.
+        :param language: ``"fr"`` or ``"en"``, for the labels of the footnotes that a screen
+            reader says. Nothing else here has words of its own.
         """
+        if language not in LANGUAGES:
+            raise ValueError(f"the labels are in 'fr' or 'en', not {language!r}")
         source = text or ""
         if _EMPTY_LAST_LINE.search(source):
             source += "\n"
-        return str(self._parser.render(source, self._env(images, tags, pdf_viewer, rules)))
+        return str(
+            self._parser.render(
+                source, self._env(images, tags, pdf_viewer, rules, id_prefix(notes_prefix), language)
+            )
+        )
 
     def render_inline(
         self,
@@ -171,7 +192,10 @@ class Renderer:
         tags: Mapping[str, Resolver] | None = None,
         rules: Sequence[TokenRule] = (),
     ) -> str:
-        """The same for a line -- a title, a cell -- without a paragraph around it."""
+        """The same for a line -- a title, a cell -- without a paragraph around it.
+
+        A line has no place for footnotes: ``[^1]`` stays as typed.
+        """
         return str(self._parser.renderInline(text or "", self._env(images, tags, None, rules)))
 
     def guide(
@@ -195,7 +219,11 @@ class Renderer:
         The others are those of :func:`~markextend.guide_source`.
         """
         offered = {*tags, *(["images"] if images else [])}
-        offered |= {name for name, on in (("math", self._math), ("code", self._highlight)) if on}
+        offered |= {
+            name
+            for name, on in (("math", self._math), ("code", self._highlight), ("notes", self._notes))
+            if on
+        }
         return self.render(
             guide_source(
                 language,
@@ -216,5 +244,17 @@ class Renderer:
         tags: Mapping[str, Resolver] | None,
         pdf_viewer: PdfViewer | None,
         rules: Sequence[TokenRule],
+        notes_prefix: str = "",
+        language: str = "fr",
     ) -> dict[str, Any]:
-        return {JOB: Job(self.theme, images, tags or {}, self._link_class, pdf_viewer, tuple(rules))}
+        job = Job(
+            self.theme,
+            images,
+            tags or {},
+            self._link_class,
+            pdf_viewer,
+            tuple(rules),
+            notes_prefix,
+            language,
+        )
+        return {JOB: job}

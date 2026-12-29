@@ -6,5 +6,8 @@
 <!-- if: math -->
 - **Formulas**: `$x^2$`, centred `$$…$$`, numbered `$$…$$ (1)`
 <!-- end -->
+<!-- if: notes -->
+- **Footnotes**: `a fact[^1]`, then apart `[^1]: The note.`
+<!-- end -->
 - **Words**: `[words]{.red}`, `[words]{.small .gray}` (gray, red, green, blue, small, large, underline, mark)
 - **Blocks**, closed by `:::`: `::: center` (left, right, justify), `::: {.small .gray}`, `::: box`, `::: info`, `::: tip`, `::: warning`, `::: danger`, `::: columns`, `::: samewidth` (tables), `::: newpage` (in print)

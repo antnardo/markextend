@@ -83,6 +83,14 @@
   .mx img:is(.float-start, .float-end), .mx .mx-figure:is(.float-start, .float-end) { float: none !important; margin: 0 0 .5rem !important; }
 }
 
+/* Footnotes: [^1], and the notes at the end of the text */
+.mx .mx-appel { line-height: 0; }
+.mx .mx-appel a, .mx .mx-retour { text-decoration: none; }
+.mx .mx-notes { clear: both; margin-top: 2rem; font-size: .875rem; }
+.mx .mx-notes > hr { width: 8rem; margin: 0 0 .75rem; }
+.mx .mx-notes li > p { margin: 0 0 .4rem; }
+.mx .mx-notes li:target, .mx .mx-appel:target { background: var(--mx-ground); }
+
 /* Quotations and code */
 .mx blockquote { border-left: 3px solid var(--mx-border); margin: 1rem 0; padding-left: .75rem; color: var(--mx-quiet); }
 .mx pre { background: var(--mx-ground); border-radius: var(--mx-radius); padding: .75rem 1rem; overflow-x: auto; }

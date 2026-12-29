@@ -6,5 +6,8 @@
 <!-- if: math -->
 - **Formules** : `$x^2$`, centrée `$$…$$`, numérotée `$$…$$ (1)`
 <!-- end -->
+<!-- if: notes -->
+- **Notes** : `un fait[^1]`, puis à part `[^1]: La note.`
+<!-- end -->
 - **Mots** : `[texte]{.rouge}`, `[texte]{.petit .gris}` (gris, rouge, vert, bleu, petit, grand, souligne, surligne)
 - **Blocs**, fermés par `:::` : `::: centre` (gauche, droite, justifie), `::: {.petit .gris}`, `::: cadre`, `::: info`, `::: astuce`, `::: attention`, `::: danger`, `::: colonnes`, `::: memelargeur` (tableaux), `::: nouvellepage` (à l'impression)

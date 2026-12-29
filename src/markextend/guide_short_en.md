@@ -36,6 +36,9 @@
 <!-- if: pdf -->
 - **PDFs** shown in the page: `[[pdf:name.pdf]]`, alone in its paragraph; at page 3 and under a title: `[[pdf:name.pdf#page=3|Title]]`.
 <!-- end -->
+<!-- if: notes -->
+- **Footnotes**: `[^1]` in the sentence, then `[^1]: The note.` on a line of its own.
+<!-- end -->
 <!-- if: code -->
 - **Coloured code**: ```` ```python ```` on a line, the code, then ```` ``` ```` alone on a line.
 <!-- end -->

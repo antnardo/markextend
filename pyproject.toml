@@ -31,7 +31,7 @@ classifiers = [
 ]
 dependencies = [
     "markdown-it-py>=3.0",
-    "mdit-py-plugins>=0.4",
+    "mdit-py-plugins>=0.4.1",
 ]
 
 [project.optional-dependencies]

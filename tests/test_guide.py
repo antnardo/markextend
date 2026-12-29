@@ -13,7 +13,7 @@ LENGTHS = pytest.mark.parametrize(
     "length", [{}, {"short": True}, {"cheatsheet": True}], ids=["long", "short", "cheatsheet"]
 )
 #: What a guide mentions only where the site offers it.
-SIGNS = {"math": "$$", "code": "```python", "images": "![", "pj": "[[pj:", "pdf": "[[pdf:"}
+SIGNS = {"math": "$$", "code": "```python", "images": "![", "pj": "[[pj:", "pdf": "[[pdf:", "notes": "[^1]"}
 
 
 def words_in_code(source):
@@ -55,6 +55,11 @@ class TestEveryLength:
     def test_a_renderer_without_formulas_does_not_mention_them(self, language, length):
         assert "$" in Renderer().guide(language, **length)
         assert "$" not in Renderer(math=False).guide(language, **length)
+
+    def test_a_renderer_mentions_footnotes_only_if_it_reads_them(self, language, length):
+        assert "[^1]" not in Renderer().guide(language, **length)
+        html = Renderer(notes=True).guide(language, **length)
+        assert "[^1]" in html and "<section" not in html  # the help shows how, it has no note of its own
 
     def test_the_lines_of_the_site_end_the_last_list(self, language, length):
         html = Renderer().guide(language, **length, extra=["**Own**: `one`", "two\nlines"], more=False)
@@ -99,7 +104,7 @@ class TestCheatsheet:
         source = guide_source(language, offered, cheatsheet=True, headings="headings" in offered, more=False)
         assert {name for name in OPTIONAL if SIGNS[name] in source} == offered - {"headings"}
         lines = source.splitlines()
-        assert len(lines) == 4 + ("images" in offered) + ("math" in offered)
+        assert len(lines) == 4 + sum(name in offered for name in ("images", "math", "notes"))
         for line in lines:
             assert line.startswith("- ")
             words = re.sub(r"(`+) ?.+? ?\1(?!`)", "X", line[2:])  # what is left is prose

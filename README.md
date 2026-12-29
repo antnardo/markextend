@@ -80,6 +80,7 @@ It does not depend on a web framework.
 | `![caption](name.png#50,center "Title")` | an image: its width, its place, a title under it |
 | `[[pj:name.zip\|words]]` | a link to a file |
 | `[[pdf:name.pdf#page=3\|Title]]` | a PDF shown in the page |
+| `a fact[^1]`, and `[^1]: The source.` on its line | a footnote, where the site [turns them on](#the-footnotes) |
 
 Each word has a French equal (`centre`, `rouge`, `cadre`, `attention`…); the
 [documentation](https://github.com/antnardo/markextend/blob/main/docs/DOC.md) lists them
@@ -111,6 +112,20 @@ print(renderer.render(
 
 `images` and each of the `tags` take a mapping, or a function that returns `None` for a
 name it does not know. The name is then written in italics, without a link.
+
+### The footnotes
+
+```python
+renderer = Renderer(notes=True)
+renderer.render(
+    "A fact[^1].\n\n[^1]: The source.",
+    notes_prefix="article-12",  # two texts of a page must not share their identifiers
+    language="en",  # of the labels a screen reader says
+)
+```
+
+The notes come at the end of the text, with links both ways. They read well without the
+style sheet, in a feed for instance.
 
 ### The style sheet
 
@@ -164,6 +179,7 @@ mentions what your site does not offer.
   language the writer uses.
 - A colour given by its code, `{color=…}`, shows only once the script has run, since a
   policy that refuses styles refuses it in the HTML.
+- Footnotes are off unless asked: a page of several texts then has to give each a prefix.
 - The HTML a PDF viewer returns goes into the page as it stands: escaping it is up to
   your site.
 

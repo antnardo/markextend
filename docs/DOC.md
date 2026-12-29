@@ -68,6 +68,25 @@ longest column of a table always takes what is left.
 `$…$` in a line, `$$…$$` displayed, wherever it stands, and `$$…$$ (1)` numbered, on
 lines of its own. `\$` is a dollar.
 
+### Footnotes
+
+With `Renderer(notes=True)`, `[^1]` calls a note and a line `[^1]: The source.` gives it.
+The name is any word without a space. What follows a note without an empty line is part of
+it, and so is a paragraph indented by four spaces.
+
+The notes go to the end of the text, numbered in the order of their calls, each with a link
+back to every call. What a note holds is read as the text is: links, tags, formulas and the
+rules of your site.
+
+| Case | Result |
+| --- | --- |
+| a call without a note | it stays as typed |
+| a note that nothing calls | it does not show |
+| two notes of the same name | the first counts |
+| a call in a line rendered by `render_inline` | it stays as typed |
+
+`^[a note in the line]` is not read.
+
 ### Images
 
 `![caption](name.png#50,centre "Title")`. After the `#`, separated by commas:
@@ -92,7 +111,7 @@ an anchor. The words before the colon are the site's choice. In a table, the bar
 ## Renderer
 
 ```python
-Renderer(theme=None, *, math=True, highlight=False, typographer=False, link=None, link_class="piece-jointe")
+Renderer(theme=None, *, math=True, highlight=False, typographer=False, notes=False, link=None, link_class="piece-jointe")
 ```
 
 | Parameter | Meaning |
@@ -101,18 +120,29 @@ Renderer(theme=None, *, math=True, highlight=False, typographer=False, link=None
 | `math` | read the formulas; off, a dollar is a dollar |
 | `highlight` | [colour the code](#coloured-code); needs `markextend[code]` |
 | `typographer` | `(c)` → ©, `...` → …, `--` → – |
+| `notes` | read the [footnotes](#footnotes) |
 | `link` | a function that [corrects the address](#addresses-of-links) of each link typed |
 | `link_class` | the CSS class of the links that tags give |
 
 A renderer holds no state of a text: build one per site and share it between threads.
 
 ```python
-renderer.render(text, *, images=None, tags=None, pdf_viewer=None, rules=())
+renderer.render(text, *, images=None, tags=None, pdf_viewer=None, rules=(), notes_prefix="", language="fr")
 renderer.render_inline(text, *, images=None, tags=None, rules=())
 ```
 
 Both return the HTML as a `str`; `None` counts as an empty text. `render_inline` is for a
 line -- a title, a cell -- and puts no paragraph around it.
+
+The last two are for the footnotes:
+
+- `notes_prefix` starts their identifiers: `article-12` gives `article-12-note-1` and
+  `article-12-appel-1`. Give one to each text wherever several share a page or a feed.
+  Any string is safe: a sign other than a letter, a digit or `-` becomes its code. Without
+  one, it is the prefix of the theme.
+- `language`, `"fr"` or `"en"`, is that of the labels a screen reader says: the name of the
+  section, "Note 1", "Back to the text". They are the only words that `render` adds to a
+  text, and none of them shows.
 
 ## Images, tags and PDFs
 
@@ -179,7 +209,8 @@ print(Renderer().render("[[pdf:notes.pdf#page=2|Lecture]]", tags={"pdf": files},
 
 In both cases: `mx-figure` and `mx-legende` around a titled image, `mx-equation` and
 `mx-etiquette` for a numbered formula, `mx-colonne-courte` for a short column under
-`samewidth`. These have no prefix: `math` and `affichee` (displayed) on the formulas,
+`samewidth`; `mx-appel`, `mx-notes` and `mx-retour` for the call, the section and the link
+back of the footnotes. These have no prefix: `math` and `affichee` (displayed) on the formulas,
 `schema` on an SVG image, `code` on coloured code, and `piece-jointe` on the links of
 tags, which `link_class` changes.
 
@@ -256,8 +287,8 @@ Without Pygments installed, `highlight=True` raises `ImportError`.
 ## The help for writers
 
 `renderer.guide(language="fr", …)` renders the help, in `"fr"` or `"en"`, as this
-renderer shows any text. It leaves out what the site does not offer: formulas and
-coloured code follow the settings of the renderer, the rest these parameters.
+renderer shows any text. It leaves out what the site does not offer: formulas,
+footnotes and coloured code follow the settings of the renderer, the rest these parameters.
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
@@ -271,22 +302,22 @@ coloured code follow the settings of the renderer, the rest these parameters.
 | `level` | `1` | the level of the title of the page, from 1 to 5; its sections are one below |
 
 The lines of `extra` are Markdown like any text, one item each. They end the list of the
-short help or of the cheat sheet, and make the last section of the page, "On this site". That is the place for
-what only your site knows: `$\ce{H2O}$` if it loads `mhchem`, its own tags, where its
+short help or of the cheat sheet, and make the last section of the page, "On this site".
+That is the place for what only your site knows: `$\ce{H2O}$` if it loads `mhchem`, its own tags, where its
 images are chosen.
 
 The whole help is a page of this repository,
 [in English](https://github.com/antnardo/markextend/blob/main/docs/WRITING_EN.md) or
 [in French](https://github.com/antnardo/markextend/blob/main/docs/WRITING_FR.md), at the
 version your site has installed. It explains the whole syntax, with a picture of what
-each example gives, and the link says that your site may offer only a part of it. In `renderer.guide`, it opens in a new tab: a text
-is being written beside it.
+each example gives, and the link says that your site may offer only a part of it. In
+`renderer.guide`, it opens in a new tab: a text is being written beside it.
 
 `level` fits the page into yours: `level=3` under an `h2`. The short help and the
 cheat sheet have no title.
 
 `guide_source(language, offered, …)` returns the Markdown instead, with the same `short`,
-`cheatsheet`, `headings`, `more`, `extra` and `level`; `offered` is what to keep among `"math"`, `"code"`,
+`cheatsheet`, `headings`, `more`, `extra` and `level`; `offered` is what to keep among `"math"`, `"code"`, `"notes"`,
 `"images"`, `"pj"` and `"pdf"`, everything by default. The command writes it, to start a
 help of your own from it:
 
@@ -315,7 +346,9 @@ them; not with those your resolvers return.
 `rules` takes [markdown-it core rules](https://markdown-it-py.readthedocs.io), functions
 that receive the state and change its tokens. They run after the tags have become links
 and before the tables are measured, so a rule can remove links and the tables stay
-right. A `:::` block is `container_classes_open` and `container_classes_close`.
+right. A `:::` block is `container_classes_open` and `container_classes_close`. The
+footnotes are already at the end, between `footnote_block_open` and `footnote_block_close`;
+their links back come later, out of reach of your rules.
 
 ```python
 from markextend import Renderer
@@ -344,7 +377,9 @@ The HTML is safe by construction, not by cleaning:
 - of what a writer puts in braces, only known names and a checked colour are kept, and
   the attributes are written afresh;
 - there is no `style` attribute, so `style-src 'self'` is enough for the HTML itself;
-- an image is loaded only if your resolver gives its address.
+- an image is loaded only if your resolver gives its address;
+- the identifiers of the footnotes come from `notes_prefix`, made safe, and a number, never
+  from the name that the writer gives.
 
 The tests read the HTML of hostile texts back and check that nothing comes out but a
 short list of tags and attributes. Two things are trusted, since they come from your
@@ -370,4 +405,4 @@ styles = MarkdownStyles(
 ```
 
 It does not know `samewidth`, `columns` and the boxes, whose text it sets without them,
-nor the settings and titles of images, nor tags.
+nor the settings and titles of images, nor tags, nor footnotes.

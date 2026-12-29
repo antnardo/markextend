@@ -55,6 +55,8 @@ class Job:
     link_class: str = ""
     pdf_viewer: PdfViewer | None = None
     rules: tuple[TokenRule, ...] = ()
+    notes_prefix: str = ""
+    language: str = "fr"
 
 
 def job_of(env: Mapping[str, Any]) -> Job:
