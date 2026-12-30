@@ -9,7 +9,7 @@ from markextend.script import script
 from markextend.stylesheet import stylesheet
 from markextend.theme import Theme
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "IMAGE_NAMES",
