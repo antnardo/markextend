@@ -36,6 +36,9 @@
 <!-- if: pdf -->
 - **PDFs** shown in the page: `[[pdf:name.pdf]]`, alone in its paragraph; at page 3 and under a title: `[[pdf:name.pdf#page=3|Title]]`.
 <!-- end -->
+<!-- if: videos -->
+- **Videos** of YouTube or Vimeo: `[[video:address|caption]]`, alone in its paragraph; `#t=1m30` after the address starts it from there.
+<!-- end -->
 <!-- if: notes -->
 - **Footnotes**: `[^1]` in the sentence, then `[^1]: The note.` on a line of its own.
 <!-- end -->

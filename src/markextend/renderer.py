@@ -28,6 +28,7 @@ from markextend.notes import LANGUAGES, id_prefix, link_notes_back, read_notes
 from markextend.tables import dress_tables
 from markextend.tags import show_pdfs, tags_to_links
 from markextend.theme import Theme
+from markextend.videos import place_videos, read_videos
 
 __all__ = ["Renderer"]
 
@@ -88,6 +89,9 @@ class Renderer:
     :param highlight: colour the fenced code whose language is known; needs ``markextend[code]``.
     :param notes: read the footnotes, ``[^1]`` and ``[^1]: The source.``; off by default, since
         a page of several texts then has to give each a ``notes_prefix``.
+    :param videos: read ``[[video:address#t=1m30|caption]]``, a video of YouTube or Vimeo that loads
+        on a click; off by default, since the page then needs the script, and a policy that lets
+        the two players in.
     :param typographer: ``(c)`` → ©, ``...`` → …, ``--`` → –.
     :param link: corrects the address of each link the writer typed, once markdown-it has
         accepted it; :func:`~markextend.from_root` is one. It is not called for tags.
@@ -102,11 +106,12 @@ class Renderer:
         highlight: bool = False,
         typographer: bool = False,
         notes: bool = False,
+        videos: bool = False,
         link: Callable[[str], str] | None = None,
         link_class: str = "piece-jointe",
     ) -> None:
         self.theme = theme or Theme()
-        self._math, self._highlight, self._notes = math, highlight, notes
+        self._math, self._highlight, self._notes, self._videos = math, highlight, notes, videos
         self._link, self._link_class = link, link_class
         self._parser = self._assemble(typographer)
 
@@ -124,11 +129,15 @@ class Renderer:
         attrs_plugin(parser, after=(), spans=True)
         if self._notes:
             read_notes(parser)
+        if self._videos:
+            read_videos(parser)
         for kind, rule in RENDER_RULES.items():
             parser.add_render_rule(kind, rule)
         # The order matters: the site's rules see the links that tags gave, and the tables
         # are measured on the words left to read.
         parser.core.ruler.push("markextend_links", self._correct_links)
+        if self._videos:
+            parser.core.ruler.push("markextend_videos", place_videos)
         parser.core.ruler.push("markextend_pdfs", show_pdfs)
         parser.core.ruler.push("markextend_tags", tags_to_links)
         parser.core.ruler.push("markextend_site", _site_rules)
@@ -156,6 +165,7 @@ class Renderer:
         rules: Sequence[TokenRule] = (),
         notes_prefix: str = "",
         language: str = "fr",
+        video_players: bool = True,
     ) -> str:
         """The HTML of a text, safe to put in a page as it stands.
 
@@ -171,18 +181,17 @@ class Renderer:
             number of the text in the site: two texts of a page must not share it. Any
             string is safe. Without one, it is the prefix of the theme.
         :param language: ``"fr"`` or ``"en"``, for the labels of the footnotes that a screen
-            reader says. Nothing else here has words of its own.
+            reader says, and for the words around a video. Nothing else here has words of its own.
+        :param video_players: show a ``[[video:…]]`` alone in its paragraph. Without -- in a feed,
+            say -- it is a link like the others. It counts only on a renderer that reads videos.
         """
         if language not in LANGUAGES:
             raise ValueError(f"the labels are in 'fr' or 'en', not {language!r}")
         source = text or ""
         if _EMPTY_LAST_LINE.search(source):
             source += "\n"
-        return str(
-            self._parser.render(
-                source, self._env(images, tags, pdf_viewer, rules, id_prefix(notes_prefix), language)
-            )
-        )
+        env = self._env(images, tags, pdf_viewer, rules, id_prefix(notes_prefix), language, video_players)
+        return str(self._parser.render(source, env))
 
     def render_inline(
         self,
@@ -221,7 +230,12 @@ class Renderer:
         offered = {*tags, *(["images"] if images else [])}
         offered |= {
             name
-            for name, on in (("math", self._math), ("code", self._highlight), ("notes", self._notes))
+            for name, on in (
+                ("math", self._math),
+                ("code", self._highlight),
+                ("notes", self._notes),
+                ("videos", self._videos),
+            )
             if on
         }
         return self.render(
@@ -236,6 +250,7 @@ class Renderer:
                 level=level,
             ),
             rules=[_links_in_new_tabs] if cheatsheet else (),
+            language=language,
         )
 
     def _env(
@@ -246,6 +261,7 @@ class Renderer:
         rules: Sequence[TokenRule],
         notes_prefix: str = "",
         language: str = "fr",
+        video_players: bool = True,
     ) -> dict[str, Any]:
         job = Job(
             self.theme,
@@ -256,5 +272,6 @@ class Renderer:
             tuple(rules),
             notes_prefix,
             language,
+            video_players,
         )
         return {JOB: job}

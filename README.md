@@ -40,7 +40,7 @@ The answer is [wrong]{.red}: $E = mc^2$.
 ```
 
 The package gives you this HTML, a style sheet for its classes, a script for its
-formulas and a help page for your writers. Where the images and files are, who may see
+formulas and videos, and a help page for your writers. Where the images and files are, who may see
 them and how a PDF is shown stay with your site.
 
 ## The means
@@ -80,6 +80,7 @@ It does not depend on a web framework.
 | `![caption](name.png#50,center "Title")` | an image: its width, its place, a title under it |
 | `[[pj:name.zip\|words]]` | a link to a file |
 | `[[pdf:name.pdf#page=3\|Title]]` | a PDF shown in the page |
+| `[[video:address#t=1m30\|Caption]]` | a YouTube or Vimeo video, loaded on a click, where the site [turns them on](#the-videos) |
 | `a fact[^1]`, and `[^1]: The source.` on its line | a footnote, where the site [turns them on](#the-footnotes) |
 
 Each word has a French equal (`centre`, `rouge`, `cadre`, `attention`…); the
@@ -127,6 +128,24 @@ renderer.render(
 The notes come at the end of the text, with links both ways. They read well without the
 style sheet, in a feed for instance.
 
+### The videos
+
+```python
+renderer = Renderer(videos=True)
+renderer.render("[[video:https://www.youtube.com/watch?v=abcdefghijk|The demonstration]]", language="en")
+```
+
+A video of YouTube or Vimeo, alone in its paragraph, becomes a frame with a button and a
+link. Nothing is asked of these sites before the click, not even a picture. In a sentence,
+without JavaScript, or with `video_players=False` for a feed, it is a plain link.
+
+The page needs the [style sheet](#the-style-sheet) and the [script](#the-script), and its
+`Content-Security-Policy` has to let the two players in:
+
+```text
+frame-src https://www.youtube-nocookie.com https://player.vimeo.com
+```
+
 ### The style sheet
 
 ```bash
@@ -137,14 +156,15 @@ It applies inside an element of class `doc`, the prefix without its dash; `--sco
 another selector. The colours are custom properties, which follow Bootstrap's and its
 dark theme when the page has it.
 
-### The formulas
+### The script
 
 ```bash
 markextend js > static/markextend.js
 ```
 
 Loaded after [KaTeX](https://katex.org), which your site serves, the script typesets the
-formulas and applies the colours given by their code. Macros and texts loaded later are
+formulas. It also applies the colours given by their code and plays the videos, without
+KaTeX if the site has no formulas. Macros and texts loaded later are
 [settings of its tag](https://github.com/antnardo/markextend/blob/main/docs/DOC.md#formulas-in-the-page).
 [`examples/page.py`](https://github.com/antnardo/markextend/blob/main/examples/page.py)
 writes a whole page.
@@ -180,6 +200,8 @@ mentions what your site does not offer.
 - A colour given by its code, `{color=…}`, shows only once the script has run, since a
   policy that refuses styles refuses it in the HTML.
 - Footnotes are off unless asked: a page of several texts then has to give each a prefix.
+- Videos are those of YouTube and Vimeo only, and off unless asked: they need the script,
+  and a policy that lets their players in.
 - The HTML a PDF viewer returns goes into the page as it stands: escaping it is up to
   your site.
 

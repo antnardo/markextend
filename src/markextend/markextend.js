@@ -1,5 +1,5 @@
-// The formulas of a text that markextend rendered, typeset by KaTeX, and the colours given by their code.
-// Load it after KaTeX. Two settings, on the tag itself since a strict policy refuses inline scripts:
+// The formulas of a text that markextend rendered, typeset by KaTeX, the colours given by their code, and
+// the videos of other sites, which load on a click. Load it after KaTeX. Two settings, on the tag itself since a strict policy refuses inline scripts:
 //   data-macros='{"\\vv": "\\overrightarrow{#1}"}'   KaTeX macros, in JSON
 //   data-events="htmx:afterSwap"                     events after which their target is read again
 (function () {
@@ -37,10 +37,48 @@
     });
   }
 
+  // The only addresses a player is loaded from, whatever the page says.
+  const players = ["https://www.youtube-nocookie.com", "https://player.vimeo.com"];
+
+  function known(figure) {
+    try {
+      return players.includes(new URL(figure.getAttribute("data-lecteur")).origin);
+    } catch (error) {
+      return false; // not an address
+    }
+  }
+
+  // The frame of a video comes hidden: without this script its button would do nothing.
+  function showVideos(root) {
+    root.querySelectorAll("figure[data-lecteur] > div[hidden]").forEach(function (frame) {
+      frame.hidden = !known(frame.parentNode);
+    });
+  }
+
+  function play(event) {
+    const button = event.target instanceof Element && event.target.closest("figure[data-lecteur] > div > button");
+    if (!button) return;
+    const figure = button.closest("figure");
+    if (!known(figure)) return;
+    const player = document.createElement("iframe");
+    player.title = figure.getAttribute("data-titre");
+    player.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    player.allowFullscreen = true;
+    // YouTube refuses to play for a page that does not say where it is (error 153). Only the
+    // origin goes, and the policy of the rest of the page is left alone.
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    player.src = figure.getAttribute("data-lecteur");
+    button.parentNode.replaceChildren(player);
+    player.focus(); // the button that had it is gone
+  }
+
   function read(root) {
     typeset(root);
     colour(root);
+    showVideos(root);
   }
+
+  document.addEventListener("click", play); // on the document: a text shown later needs nothing more
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () { read(document); });

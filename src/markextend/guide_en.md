@@ -174,6 +174,18 @@ Alone in its paragraph, `[[pdf:name.pdf]]` shows the document;
 it is a link.
 
 <!-- end -->
+<!-- if: videos -->
+## Videos
+
+Alone in its paragraph, `[[video:address|caption]]` shows a video of YouTube or Vimeo,
+where `address` is that of its page. It loads only on a click. After the address,
+`#t=1m30` starts it from there. In a sentence it is a link.
+
+```text
+[[video:https://www.youtube.com/watch?v=abcdefghijk#t=1m30|The demonstration]]
+```
+
+<!-- end -->
 <!-- if: notes -->
 ## Footnotes
 

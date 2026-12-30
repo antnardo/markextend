@@ -15,7 +15,7 @@ from markdown_it.token import Token
 
 from markextend.models import Job, PdfRequest, job_of, resolve
 
-__all__ = ["show_pdfs", "tags_to_links"]
+__all__ = ["link_or_words", "show_pdfs", "tags_to_links"]
 
 _TAG = re.compile(r"\[\[([\w-]+):([^\[\]|]+?)(?:#page=(\d{1,4}))?(?:\|([^\[\]]*))?\]\]")
 _VIEWER = "markextend_viewer"
@@ -25,17 +25,21 @@ def _text(content: str) -> Token:
     return Token("text", "", 0, content=content)
 
 
+def link_or_words(address: str | None, words: str, css: str) -> list[Token]:
+    """A link, or its words in italics when it leads nowhere."""
+    if address is None:
+        return [Token("em_open", "em", 1, markup="*"), _text(words), Token("em_close", "em", -1, markup="*")]
+    attributes: dict[str, str | int | float] = {"href": address, "class": css}
+    return [Token("link_open", "a", 1, attrs=attributes), _text(words), Token("link_close", "a", -1)]
+
+
 def _link(found: re.Match[str], job: Job) -> list[Token]:
-    """The tag as a link, or its words in italics when the site does not know the name."""
     name = found[2].strip()
     words = (found[4] or "").strip() or name
     address = resolve(job.tags[found[1]], name)
-    if address is None:
-        return [Token("em_open", "em", 1, markup="*"), _text(words), Token("em_close", "em", -1, markup="*")]
-    if found[3] and "#" not in address:
+    if address is not None and found[3] and "#" not in address:
         address += f"#page={int(found[3])}"  # an address that has its own anchor keeps it
-    attributes: dict[str, str | int | float] = {"href": address, "class": job.link_class}
-    return [Token("link_open", "a", 1, attrs=attributes), _text(words), Token("link_close", "a", -1)]
+    return link_or_words(address, words, job.link_class)
 
 
 def _with_links(content: str, job: Job) -> list[Token]:

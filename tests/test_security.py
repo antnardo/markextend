@@ -31,6 +31,13 @@ OF_NOTES = {
     "section": {"class", "role", "aria-label"},
     "li": {"id"},
 }
+#: What videos add.
+OF_VIDEOS = {
+    "figure": {"class", "data-lecteur", "data-titre"},
+    "figcaption": set(),
+    "div": {"class", "hidden"},
+    "button": {"type", "class"},
+}
 BARE = "p br hr em strong s ul li blockquote thead tbody tr h1 h2 h3 h4 h5 h6"
 ALLOWED |= {tag: set() for tag in BARE.split()}
 ADDRESS = re.compile(r"(?:https?:|mailto:)|(?![a-z][a-z0-9+.-]*:)", re.IGNORECASE)
@@ -39,7 +46,7 @@ ADDRESS = re.compile(r"(?:https?:|mailto:)|(?![a-z][a-z0-9+.-]*:)", re.IGNORECAS
 class Audit(HTMLParser):
     def __init__(self, more=None):
         super().__init__()
-        self.faults, self.images, self.ids, self.targets = [], [], [], []
+        self.faults, self.images, self.ids, self.targets, self.players = [], [], [], [], []
         self.allowed = ALLOWED | {tag: ALLOWED.get(tag, set()) | names for tag, names in (more or {}).items()}
 
     def handle_starttag(self, tag, attrs):
@@ -56,6 +63,8 @@ class Audit(HTMLParser):
             self.faults.append(given["href"])
         if tag == "img":
             self.images.append(given["src"])
+        if "data-lecteur" in given:
+            self.players.append(given["data-lecteur"])
         if "id" in given:
             self.ids.append(given["id"])
         if (given.get("href") or "").startswith("#"):
@@ -112,6 +121,20 @@ def test_a_note_is_as_safe_as_the_text(text):
     audit.close()
     assert audit.faults == [] and set(audit.images) <= {"/a.png"}
     assert len(audit.ids) == 2 and all(re.fullmatch(r"[\w-]+", ident) for ident in audit.ids)
+
+
+@pytest.mark.parametrize(
+    "text", [*HOSTILE, *TEXTS.values(), "https://youtube.com@example.org/watch?v=abcdefghijk"]
+)
+@pytest.mark.parametrize(
+    "tag", ["[[video:{}]]", "[[video:https://youtu.be/abcdefghijk|{}]]", "a [[video:{}|b]]"]
+)
+def test_a_video_is_as_safe_as_the_text(tag, text):
+    audit = Audit(OF_VIDEOS)
+    audit.feed(Renderer(videos=True).render(tag.format(text), images={"a.png": "/a.png"}))
+    audit.close()
+    assert audit.faults == [] and set(audit.images) <= {"/a.png"}
+    assert set(audit.players) <= {"https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1"}
 
 
 @pytest.mark.parametrize("name", ['"><script>', "<b>", "a'b", "&quot;", "constructor"])

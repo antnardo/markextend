@@ -57,6 +57,7 @@ class Job:
     rules: tuple[TokenRule, ...] = ()
     notes_prefix: str = ""
     language: str = "fr"
+    video_players: bool = True
 
 
 def job_of(env: Mapping[str, Any]) -> Job:

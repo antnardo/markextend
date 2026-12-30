@@ -28,6 +28,7 @@ it its shape. This page explains the whole syntax, with the result under each ex
 - [Images](#images)
 - [Files to download](#files-to-download)
 - [A PDF in the page](#a-pdf-in-the-page)
+- [Videos](#videos)
 - [Footnotes](#footnotes)
 - [Code](#code)
 - [Typing a sign as it is](#typing-a-sign-as-it-is)
@@ -48,6 +49,7 @@ it its shape. This page explains the whole syntax, with the result under each ex
 | a formula | `$x^2$` |
 | an image | `![description](name.png)` |
 | an attached file | `[[pj:name.zip\|words of the link]]` |
+| a video | `[[video:address\|caption]]`, alone in its paragraph |
 | a footnote | `a fact[^1]`, then `[^1]: The note.` on a line of its own |
 
 ## Paragraphs and line breaks
@@ -511,6 +513,24 @@ Download [[pj:measures.zip]] or [[pj:measures.zip|the table of measures]].
 - Its title comes after the bar.
 - In a sentence, or where the site cannot show a PDF, it is a link.
 
+## Videos
+
+A video of YouTube or Vimeo shows within the text with `[[video:…]]`, **alone in its
+paragraph**. The address is that of its page, copied from the browser; the caption comes
+after the bar.
+
+```markdown
+[[video:https://www.youtube.com/watch?v=abcdefghijk#t=1m30|The demonstration]]
+```
+
+<img src="images/video-en.png" alt="An empty frame with a button to play the video, and its caption below" width="680">
+
+- `#t=1m30` starts the video from there; `#t=90` and `#t=1h2m3s` do as well.
+- The video loads only **on a click**. Before it, nothing is asked of YouTube or Vimeo.
+- In a sentence, the tag gives a link to the video. An ordinary link,
+  `[words](https://…)`, stays a link, even alone in its paragraph.
+- The videos of other sites do not show: a link leads to them.
+
 ## Footnotes
 
 `[^1]` in the sentence calls a note. The note itself is written on a line of its own, which
@@ -628,6 +648,8 @@ The details are in [[pj:measures.zip|the table of measures]].
 | A formula shows in red | its LaTeX has an error | check the braces and the names |
 | The description replaces the image | the image is not attached, or has another name | check the name, the extension and the capitals |
 | `![…](my image.png)` stays as typed | the name contains a space | `![…](<my image.png>)` |
+| "Unknown video" | the address is not that of a YouTube or Vimeo video | copy it from the page of the video |
+| A video is only a link | the tag is not alone in its paragraph | an empty line before and after |
 | `[^1]` stays as typed | no line `[^1]:` gives the note, or it has another name | add it |
 | A note does not show | nothing calls it | put `[^1]` in the text |
 | A paragraph shows as code | it starts with four spaces | remove them |

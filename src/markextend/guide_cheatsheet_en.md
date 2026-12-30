@@ -6,6 +6,9 @@
 <!-- if: math -->
 - **Formulas**: `$x^2$`, centred `$$…$$`, numbered `$$…$$ (1)`
 <!-- end -->
+<!-- if: videos -->
+- **Videos** (YouTube, Vimeo): `[[video:address#t=1m30|caption]]`
+<!-- end -->
 <!-- if: notes -->
 - **Footnotes**: `a fact[^1]`, then apart `[^1]: The note.`
 <!-- end -->

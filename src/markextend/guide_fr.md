@@ -175,6 +175,18 @@ Seul dans son paragraphe, `[[pdf:nom.pdf]]` montre le document ;
 c'est un lien.
 
 <!-- end -->
+<!-- if: videos -->
+## Vidéos
+
+Seul dans son paragraphe, `[[video:adresse|légende]]` montre une vidéo de YouTube ou de
+Vimeo, dont `adresse` est celle de sa page. Elle ne se charge qu'au clic. Après l'adresse,
+`#t=1m30` la fait partir de là. Dans une phrase, c'est un lien.
+
+```text
+[[video:https://www.youtube.com/watch?v=abcdefghijk#t=1m30|La démonstration]]
+```
+
+<!-- end -->
 <!-- if: notes -->
 ## Notes de bas de page
 

@@ -29,6 +29,7 @@ chaque exemple.
 - [Images](#images)
 - [Fichiers à télécharger](#fichiers-à-télécharger)
 - [PDF dans la page](#pdf-dans-la-page)
+- [Vidéos](#vidéos)
 - [Notes de bas de page](#notes-de-bas-de-page)
 - [Code](#code)
 - [Écrire un signe tel quel](#écrire-un-signe-tel-quel)
@@ -49,6 +50,7 @@ chaque exemple.
 | une formule | `$x^2$` |
 | une image | `![description](nom.png)` |
 | un fichier joint | `[[pj:nom.zip\|texte du lien]]` |
+| une vidéo | `[[video:adresse\|légende]]`, seul dans son paragraphe |
 | une note de bas de page | `un fait[^1]`, puis `[^1]: La note.` sur une ligne à part |
 
 ## Paragraphes et retours à la ligne
@@ -519,6 +521,24 @@ Télécharger [[pj:mesures.zip]] ou [[pj:mesures.zip|le tableau des mesures]].
 - Après la barre vient son titre.
 - Dans une phrase, ou là où le site ne sait pas montrer un PDF, c'est un lien.
 
+## Vidéos
+
+Une vidéo de YouTube ou de Vimeo se montre au milieu du texte avec `[[video:…]]`, **seul dans
+son paragraphe**. L'adresse est celle de sa page, copiée du navigateur ; après la barre vient
+la légende.
+
+```markdown
+[[video:https://www.youtube.com/watch?v=abcdefghijk#t=1m30|La démonstration]]
+```
+
+<img src="images/video-fr.png" alt="Un cadre vide avec un bouton pour lire la vidéo, et sa légende au-dessous" width="680">
+
+- `#t=1m30` fait partir la vidéo de là ; `#t=90` et `#t=1h2m3s` conviennent aussi.
+- La vidéo ne se charge qu'**au clic**. Avant, rien n'est demandé à YouTube ni à Vimeo.
+- Dans une phrase, la balise donne un lien vers la vidéo. Un lien ordinaire,
+  `[texte](https://…)`, reste un lien, même seul dans son paragraphe.
+- Les vidéos des autres sites ne se montrent pas : on y mène par un lien.
+
 ## Notes de bas de page
 
 `[^1]` dans la phrase appelle une note. La note elle-même s'écrit sur une ligne à part, qui
@@ -636,6 +656,8 @@ Le détail est dans [[pj:mesures.zip|le tableau des mesures]].
 | Une formule s'affiche en rouge | son LaTeX a une erreur | vérifier les accolades et les noms |
 | La description remplace l'image | l'image n'est pas jointe, ou son nom diffère | vérifier le nom, l'extension et les majuscules |
 | `![…](mon image.png)` reste tel quel | le nom contient une espace | `![…](<mon image.png>)` |
+| « Vidéo non reconnue » | l'adresse n'est pas celle d'une vidéo de YouTube ou de Vimeo | la copier depuis la page de la vidéo |
+| Une vidéo n'est qu'un lien | la balise n'est pas seule dans son paragraphe | une ligne vide avant et après |
 | `[^1]` reste tel quel | aucune ligne `[^1]:` ne donne la note, ou elle porte un autre nom | l'ajouter |
 | Une note n'apparaît pas | rien ne l'appelle | mettre `[^1]` dans le texte |
 | Un paragraphe s'affiche comme du code | il commence par quatre espaces | les enlever |

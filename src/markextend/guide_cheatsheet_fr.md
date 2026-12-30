@@ -6,6 +6,9 @@
 <!-- if: math -->
 - **Formules** : `$x^2$`, centrée `$$…$$`, numérotée `$$…$$ (1)`
 <!-- end -->
+<!-- if: videos -->
+- **Vidéos** (YouTube, Vimeo) : `[[video:adresse#t=1m30|légende]]`
+<!-- end -->
 <!-- if: notes -->
 - **Notes** : `un fait[^1]`, puis à part `[^1]: La note.`
 <!-- end -->

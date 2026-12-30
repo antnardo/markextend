@@ -13,7 +13,15 @@ LENGTHS = pytest.mark.parametrize(
     "length", [{}, {"short": True}, {"cheatsheet": True}], ids=["long", "short", "cheatsheet"]
 )
 #: What a guide mentions only where the site offers it.
-SIGNS = {"math": "$$", "code": "```python", "images": "![", "pj": "[[pj:", "pdf": "[[pdf:", "notes": "[^1]"}
+SIGNS = {
+    "math": "$$",
+    "code": "```python",
+    "images": "![",
+    "pj": "[[pj:",
+    "pdf": "[[pdf:",
+    "notes": "[^1]",
+    "videos": "[[video:",
+}
 
 
 def words_in_code(source):
@@ -61,9 +69,19 @@ class TestEveryLength:
         html = Renderer(notes=True).guide(language, **length)
         assert "[^1]" in html and "<section" not in html  # the help shows how, it has no note of its own
 
+    def test_a_renderer_mentions_videos_only_if_it_reads_them(self, language, length):
+        assert "[[video:" not in Renderer().guide(language, **length)
+        html = Renderer(videos=True).guide(language, **length)
+        assert "[[video:" in html and "<figure" not in html
+
     def test_the_lines_of_the_site_end_the_last_list(self, language, length):
         html = Renderer().guide(language, **length, extra=["**Own**: `one`", "two\nlines"], more=False)
         assert html.endswith("<li><strong>Own</strong>: <code>one</code></li>\n<li>two\nlines</li>\n</ul>\n")
+
+
+def test_the_lines_of_the_site_speak_the_language_of_the_help():
+    video = "[[video:https://youtu.be/abcdefghijk]]"
+    assert "Play the video on YouTube" in Renderer(videos=True).guide("en", extra=[video])
 
 
 @LENGTHS
@@ -104,7 +122,7 @@ class TestCheatsheet:
         source = guide_source(language, offered, cheatsheet=True, headings="headings" in offered, more=False)
         assert {name for name in OPTIONAL if SIGNS[name] in source} == offered - {"headings"}
         lines = source.splitlines()
-        assert len(lines) == 4 + sum(name in offered for name in ("images", "math", "notes"))
+        assert len(lines) == 4 + sum(name in offered for name in ("images", "math", "notes", "videos"))
         for line in lines:
             assert line.startswith("- ")
             words = re.sub(r"(`+) ?.+? ?\1(?!`)", "X", line[2:])  # what is left is prose

@@ -59,11 +59,14 @@ def digests() -> dict[str, str]:
 def _document(katex: Path) -> str:
     from pygments.formatters import HtmlFormatter
 
-    renderer = Renderer(highlight=True, notes=True)
+    renderer = Renderer(highlight=True, notes=True, videos=True)
     files = {"pj": lambda name: f"#{name}", "pdf": lambda name: f"#{name}"}
 
     def rendered(source: str, picture: str) -> str:
-        return renderer.render(source, images=lambda _: _PENDULUM, tags=files, notes_prefix=picture)
+        language = "fr" if picture.endswith("-fr.png") else "en"
+        return renderer.render(
+            source, images=lambda _: _PENDULUM, tags=files, notes_prefix=picture, language=language
+        )
 
     parts = [
         f'<div class="mx" id="{picture}">{rendered(source, picture)}</div>'

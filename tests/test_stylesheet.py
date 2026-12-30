@@ -12,7 +12,9 @@ def test_every_class_of_the_package_is_styled():
     classes = " ".join(
         [*(theme.text([n]) for n in NAMES.values()), theme.image(IMAGE_NAMES.values())]
     ).split()
-    classes += theme.own("tableau colonne-courte equation etiquette figure legende").split()
+    classes += theme.own(
+        "tableau colonne-courte equation etiquette figure legende video video-cadre video-bouton"
+    ).split()
     # these two only say what the block is; what is in it is styled
     assert [c for c in classes if not re.search(rf"\.{c}(?![\w-])", css)] == []
 

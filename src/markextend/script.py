@@ -1,4 +1,4 @@
-"""The script that has KaTeX typeset the formulas and applies the colours given by their code.
+"""The script for the formulas, which KaTeX typesets, the colours given by their code and the videos.
 
 It is one file, the same for every site: what differs from one to the next, the macros and
 the events that announce a new text, is written on the ``<script>`` tag.

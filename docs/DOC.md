@@ -6,6 +6,7 @@
 - [Theme and CSS classes](#theme-and-css-classes)
 - [The style sheet](#the-style-sheet)
 - [Formulas in the page](#formulas-in-the-page)
+- [Videos in the page](#videos-in-the-page)
 - [Coloured code](#coloured-code)
 - [The help for writers](#the-help-for-writers)
 - [Addresses of links](#addresses-of-links)
@@ -87,6 +88,29 @@ rules of your site.
 
 `^[a note in the line]` is not read.
 
+### Videos
+
+With `Renderer(videos=True)`, `[[video:address#t=1m30|caption]]`, alone in its paragraph,
+shows a video of YouTube or Vimeo [that loads on a click](#videos-in-the-page). The caption
+and the start are optional; a start is `90`, `90s`, `1m30` or `1h2m3s`.
+
+| Case | Result |
+| --- | --- |
+| in a sentence, a heading, a table, or a line rendered by `render_inline` | a link to the video |
+| with `video_players=False` | the same |
+| an address not recognised, alone in its paragraph | a message that shows the address |
+| an address not recognised, elsewhere | the caption, or the address, in italics |
+| an ordinary link to a video | a link |
+
+These addresses are recognised, with `http` or `https`:
+
+- `youtube.com/watch?v=…`, `/shorts/…`, `/live/…` and `/embed/…`, also under `www.` and
+  `m.`; `youtu.be/…`; `www.youtube-nocookie.com/embed/…`;
+- `vimeo.com/…` and `player.vimeo.com/video/…`, with the key of an unlisted video.
+
+The `t` or the `start` of an address copied counts where there is no `#t=`. The rest of the
+address is dropped.
+
 ### Images
 
 `![caption](name.png#50,centre "Title")`. After the `#`, separated by commas:
@@ -111,7 +135,7 @@ an anchor. The words before the colon are the site's choice. In a table, the bar
 ## Renderer
 
 ```python
-Renderer(theme=None, *, math=True, highlight=False, typographer=False, notes=False, link=None, link_class="piece-jointe")
+Renderer(theme=None, *, math=True, highlight=False, typographer=False, notes=False, videos=False, link=None, link_class="piece-jointe")
 ```
 
 | Parameter | Meaning |
@@ -121,28 +145,31 @@ Renderer(theme=None, *, math=True, highlight=False, typographer=False, notes=Fal
 | `highlight` | [colour the code](#coloured-code); needs `markextend[code]` |
 | `typographer` | `(c)` → ©, `...` → …, `--` → – |
 | `notes` | read the [footnotes](#footnotes) |
+| `videos` | read the [videos](#videos) |
 | `link` | a function that [corrects the address](#addresses-of-links) of each link typed |
 | `link_class` | the CSS class of the links that tags give |
 
 A renderer holds no state of a text: build one per site and share it between threads.
 
 ```python
-renderer.render(text, *, images=None, tags=None, pdf_viewer=None, rules=(), notes_prefix="", language="fr")
+renderer.render(text, *, images=None, tags=None, pdf_viewer=None, rules=(), notes_prefix="", language="fr", video_players=True)
 renderer.render_inline(text, *, images=None, tags=None, rules=())
 ```
 
 Both return the HTML as a `str`; `None` counts as an empty text. `render_inline` is for a
 line -- a title, a cell -- and puts no paragraph around it.
 
-The last two are for the footnotes:
+The last three are for the footnotes and the videos:
 
 - `notes_prefix` starts their identifiers: `article-12` gives `article-12-note-1` and
   `article-12-appel-1`. Give one to each text wherever several share a page or a feed.
   Any string is safe: a sign other than a letter, a digit or `-` becomes its code. Without
   one, it is the prefix of the theme.
 - `language`, `"fr"` or `"en"`, is that of the labels a screen reader says: the name of the
-  section, "Note 1", "Back to the text". They are the only words that `render` adds to a
-  text, and none of them shows.
+  section, "Note 1", "Back to the text", none of which shows; and that of the words around a
+  video, which do. They are the only words that `render` adds to a text.
+- `video_players`: with `False`, a video is a link wherever it stands. That is for a feed or
+  an e-mail, where nothing would play it.
 
 ## Images, tags and PDFs
 
@@ -210,7 +237,8 @@ print(Renderer().render("[[pdf:notes.pdf#page=2|Lecture]]", tags={"pdf": files},
 In both cases: `mx-figure` and `mx-legende` around a titled image, `mx-equation` and
 `mx-etiquette` for a numbered formula, `mx-colonne-courte` for a short column under
 `samewidth`; `mx-appel`, `mx-notes` and `mx-retour` for the call, the section and the link
-back of the footnotes. These have no prefix: `math` and `affichee` (displayed) on the formulas,
+back of the footnotes; `mx-video`, `mx-video-cadre` and `mx-video-bouton` for a video, its frame
+and its button, which is `btn btn-primary` with Bootstrap. These have no prefix: `math` and `affichee` (displayed) on the formulas,
 `schema` on an SVG image, `code` on coloured code, and `piece-jointe` on the links of
 tags, which `link_class` changes.
 
@@ -262,7 +290,7 @@ two. Both settings are optional:
 | Setting | Meaning |
 | --- | --- |
 | `data-macros` | KaTeX macros, as a JSON object |
-| `data-events` | events, separated by spaces, that announce a new text: the formulas inside their target are typeset |
+| `data-events` | events, separated by spaces, that announce a new text: the formulas and the videos inside their target are made ready |
 
 An event must bubble up to the document, such as
 `zone.dispatchEvent(new CustomEvent("text:shown", { bubbles: true }))` after a preview.
@@ -272,6 +300,38 @@ the formulas stay as LaTeX and the colours still apply.
 The script works under `script-src 'self'; style-src 'self'`: it sets KaTeX's styles
 through the CSSOM. The browser still reports, in its console, the attributes it refused
 before that. A formula that KaTeX refuses shows as KaTeX writes it, in red.
+
+## Videos in the page
+
+A [video](#videos) comes out as a frame that names its player, without loading it:
+
+```html
+<figure class="mx-video" data-lecteur="https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1" data-titre="The demonstration (YouTube)">
+<div class="mx-video-cadre" hidden><button type="button" class="mx-video-bouton">Play the video on YouTube</button></div>
+<figcaption>The demonstration — <a href="https://www.youtube.com/watch?v=abcdefghijk">Watch on YouTube</a></figcaption>
+</figure>
+```
+
+The script of the [formulas](#formulas-in-the-page) shows the frame, and puts the player in
+it on a click, from the mouse or the keyboard; the focus then goes to the player. KaTeX is
+not needed for that. The frame has the size of the player, so that nothing moves. Without
+the script, the frame stays hidden and the link remains. After a preview, `data-events`
+shows the frames of the new text as it typesets its formulas.
+
+The page asks nothing of the two sites before the click. A site with a
+`Content-Security-Policy` has to let their players in, and nothing else:
+
+```text
+frame-src https://www.youtube-nocookie.com https://player.vimeo.com
+```
+
+- The script loads a player from these two origins only, whatever `data-lecteur` says.
+- YouTube refuses to play, with its error 153, for a page that does not say where it is. The
+  player therefore has its own `referrerPolicy`, `strict-origin-when-cross-origin`: it
+  receives the origin of the page, never its path, and the `Referrer-Policy` of your site is
+  left alone.
+- YouTube is loaded from its domain without cookies, and Vimeo with `dnt=1`, which asks it
+  not to track. After the click, both see the address of the reader all the same.
 
 ## Coloured code
 
@@ -288,7 +348,7 @@ Without Pygments installed, `highlight=True` raises `ImportError`.
 
 `renderer.guide(language="fr", …)` renders the help, in `"fr"` or `"en"`, as this
 renderer shows any text. It leaves out what the site does not offer: formulas,
-footnotes and coloured code follow the settings of the renderer, the rest these parameters.
+footnotes, videos and coloured code follow the settings of the renderer, the rest these parameters.
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
@@ -318,7 +378,7 @@ cheat sheet have no title.
 
 `guide_source(language, offered, …)` returns the Markdown instead, with the same `short`,
 `cheatsheet`, `headings`, `more`, `extra` and `level`; `offered` is what to keep among `"math"`, `"code"`, `"notes"`,
-`"images"`, `"pj"` and `"pdf"`, everything by default. The command writes it, to start a
+`"images"`, `"pj"`, `"pdf"` and `"videos"`, everything by default. The command writes it, to start a
 help of your own from it:
 
 ```bash
@@ -378,6 +438,8 @@ The HTML is safe by construction, not by cleaning:
   the attributes are written afresh;
 - there is no `style` attribute, so `style-src 'self'` is enough for the HTML itself;
 - an image is loaded only if your resolver gives its address;
+- the address of a video is built again from its identifier, once checked, and never copied
+  from the text; nothing is loaded from its site before a click;
 - the identifiers of the footnotes come from `notes_prefix`, made safe, and a number, never
   from the name that the writer gives.
 
@@ -405,4 +467,4 @@ styles = MarkdownStyles(
 ```
 
 It does not know `samewidth`, `columns` and the boxes, whose text it sets without them,
-nor the settings and titles of images, nor tags, nor footnotes.
+nor the settings and titles of images, nor tags, nor footnotes, nor videos.

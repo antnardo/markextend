@@ -3,6 +3,28 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Videos of YouTube and Vimeo, `[[video:address#t=1m30|caption]]`, with
+  `Renderer(videos=True)`. They load on a click, and nothing is asked of these sites before.
+  They are off by default, and a text without a video gives the same HTML either way.
+- `video_players` in `Renderer.render`: with `False`, for a feed, a video is a link.
+- The script shows the frames of the videos and plays them. A site that turns them on takes
+  the style sheet and the script again (`markextend css`, `markextend js`), and opens its
+  policy to the two players, as the documentation says.
+- The three helps explain the videos, where the renderer reads them.
+
+### Changed
+
+- `guide_source()` and `markextend guide`, which give every part by default, now include the
+  videos; the part is named `"videos"`.
+
+### Fixed
+
+- In `Renderer.guide("en")`, the labels of a footnote written in `extra` were in French.
+
 ## [0.4.0] — 2026-12-29
 
 ### Added
